@@ -1,5 +1,5 @@
-// Hverdagsverktøy — no-lett/avansert.js: utdrag av no.js for 16 side(r):
-// /avansert/finans/dcf/ /avansert/finans/ /avansert/finans/prognose/ /avansert/ /avansert/skatt/aktivering-fradrag/ /avansert/skatt/deltakerlignede-selskap/ /avansert/skatt/fisjon/ /avansert/skatt/fusjon/ /avansert/skatt/ /avansert/skatt/nytt-konsernselskap-skatteposisjoner/ /avansert/skatt/omdanning/ /avansert/skatt/rentebegrensning/ /avansert/skatt/skattefunn/ /avansert/skatt/tap-fordringer/ /avansert/skatt/utenlandske-aksjer/ /avansert/skatt/virksomhetskjop-innmat/
+// Hverdagsverktøy — no-lett/avansert.js: utdrag av no.js for 17 side(r):
+// /avansert/finans/dcf/ /avansert/finans/ /avansert/finans/prognose/ /avansert/ifrs/ /avansert/ /avansert/skatt/aktivering-fradrag/ /avansert/skatt/deltakerlignede-selskap/ /avansert/skatt/fisjon/ /avansert/skatt/fusjon/ /avansert/skatt/ /avansert/skatt/nytt-konsernselskap-skatteposisjoner/ /avansert/skatt/omdanning/ /avansert/skatt/rentebegrensning/ /avansert/skatt/skattefunn/ /avansert/skatt/tap-fordringer/ /avansert/skatt/utenlandske-aksjer/ /avansert/skatt/virksomhetskjop-innmat/
 // Generert av scripts/gen-no-lett.js — ikke rediger for hånd.
 REGIONS['no'] = {
     flag: "no",
