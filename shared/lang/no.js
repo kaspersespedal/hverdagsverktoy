@@ -3377,6 +3377,8 @@ REGIONS['no'] = {
     tcSubPink: 'Mykt blush',
     tcThemeHendrix: 'Hendrix',
     tcSubHendrix: 'Fillmore-plakat',
+    tcThemeMessing: 'Messing',
+    tcSubMessing: 'Varmt metall',
     // --- breadcrumb current-page labels ---
     crumbHere404html: 'Siden finnes ikke',
     crumbHereAvgiftEngangsavgift: 'Engangsavgift bil',

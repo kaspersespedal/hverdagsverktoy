@@ -457,6 +457,8 @@ REGIONS['no'] = {
     tcSubPink: "Mykt blush",
     tcThemeHendrix: "Hendrix",
     tcSubHendrix: "Fillmore-plakat",
+    tcThemeMessing: "Messing",
+    tcSubMessing: "Varmt metall",
     crumbHereBoliglanBsu: "BSU-kalkulator",
     crumbHereBoliglanMaxlan: "Hva har jeg råd til?",
     crumbHereBoliglanMor: "Boliglånskalkulator",
