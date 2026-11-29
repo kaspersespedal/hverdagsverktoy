@@ -216,6 +216,21 @@ input.sf-num:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in 
 .sf-ut:empty{display:none}
 .sf-kryss{display:flex;align-items:flex-start;gap:10px;padding:8px 0 2px;font:400 13.5px/1.5 var(--font-sans);color:var(--ink2);cursor:pointer}
 .sf-kryss input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent)}
+/* Privat | Bedrift, og AS | ENK under Bedrift */
+.sf-modus{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 16px}
+.sf-seg{display:inline-flex;padding:3px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface)}
+.sf-seg[hidden]{display:none}
+.sf-seg-b{white-space:nowrap;background:none;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;font:500 13.5px/1 var(--font-sans);color:var(--ink2);transition:color .15s var(--ease,ease),background .15s var(--ease,ease)}
+.sf-seg-b[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
+@media (hover:hover){.sf-seg-b:hover{color:var(--ink)}}
+.sf-seg-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sf-work[hidden],#smNaering[hidden]{display:none}
+.sf-fortegn{flex:none;align-self:center;min-width:34px;height:34px;padding:0 8px;border:1px solid var(--line-2);border-radius:6px;background:none;cursor:pointer;font:500 15px/1 var(--font-sans);color:var(--ink2)}
+@media (hover:hover){.sf-fortegn:hover{color:var(--ink);border-color:var(--line-warm)}}
+@media (pointer:coarse){.sf-fortegn{min-width:44px;height:44px}}
+.sf-fortegn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sf-hent button{background:none;border:0;padding:4px 0;cursor:pointer;font:500 12.5px/1.45 var(--font-sans);color:var(--accent-2,var(--accent));text-decoration:underline;text-underline-offset:2px}
+.sf-hent button:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 /* «+ Legg til linje»: flere inntekter og fradrag. Lista (LINJER) står i skriptet nederst på siden. */
 .sf-ekstra:empty{display:none}
 .sf-x .sf-navn{display:flex;flex-direction:column;gap:3px}
@@ -367,26 +382,48 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
 
     <!-- ───── FYLL UT SKATTEMELDINGEN ───── -->
     <section class="sf" aria-labelledby="sf-h">
+      <div class="sf-modus">
+        <div class="sf-seg" role="group" aria-label="Hvem skattemeldingen gjelder">
+          <button type="button" class="sf-seg-b" data-modus="privat" aria-pressed="true">Privat</button>
+          <button type="button" class="sf-seg-b" data-modus="bedrift" aria-pressed="false">Bedrift</button>
+        </div>
+        <div class="sf-seg" id="sfForm" role="group" aria-label="Selskapsform" hidden>
+          <button type="button" class="sf-seg-b" data-form="as" aria-pressed="true">Aksjeselskap</button>
+          <button type="button" class="sf-seg-b" data-form="enk" aria-pressed="false">Enkeltpersonforetak</button>
+        </div>
+      </div>
+
       <div class="sf-top">
         <span class="sf-eyebrow">Eksempler</span>
         <div class="sf-pills">
           <button type="button" class="sf-pill" data-sf="enkel">Enkelt eksempel</button>
-          <button type="button" class="sf-pill" data-sf="nora">Noras tall</button>
+          <button type="button" class="sf-pill" data-sf="nora" id="sfNoraPill">Noras tall</button>
           <button type="button" class="sf-pill" data-sf="tom">Tøm</button>
         </div>
       </div>
 
-      <div class="sf-work">
+      <div class="sf-work" id="sfPriv">
         <div class="sf-card sf-skjema">
           <div class="sf-head">
             <div><span class="sf-eyebrow">Inntektsåret 2026</span><h2 id="sf-h">Skattemeldingen din</h2></div>
-            <span class="sf-meta">Leveres innen 30. april 2027</span>
+            <span class="sf-meta" id="smFrist">Leveres innen 30. april 2027</span>
+          </div>
+
+          <div id="smNaering" hidden>
+            <h3 class="sf-tema">Næring (enkeltpersonforetak)</h3>
+            <p class="sf-kilde">Et enkeltpersonforetak skatter ikke selv. Overskuddet kommer i eierens egen skattemelding, sammen med lønn og fradrag under. Skriv det skattemessige resultatet fra næringsspesifikasjonen.</p>
+            <label class="sf-rad"><span class="sf-navn">Resultat i næringen <span class="sf-sub">overskudd, eller underskudd med minus</span></span><span class="sf-felt"><input class="sf-num" id="smNaeringRes" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span><button type="button" class="sf-fortegn" data-fortegn="smNaeringRes" aria-label="Bytt mellom pluss og minus">±</button></span></label>
+            <p class="sf-ut sf-hent" id="smNaeringHent"></p>
+            <label class="sf-rad"><span class="sf-navn">Skjermingsfradrag <span class="sf-sub">valgfritt. Gir lavere trygdeavgift og trinnskatt, ikke lavere 22 % skatt</span></span><span class="sf-felt"><input class="sf-num" id="smSkjerming" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
+            <label class="sf-rad"><span class="sf-navn">Underskudd fra tidligere år <span class="sf-sub">trekkes fra alminnelig inntekt</span></span><span class="sf-felt"><input class="sf-num" id="smUnderskudd" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
+            <p class="sf-ut" id="smNaeringUt"></p>
+            <p class="sf-kilde">Hjemmel: personinntekt fra næring i <a href="https://lovdata.no/lov/1999-03-26-14/§12-11" target="_blank" rel="noopener">skatteloven § 12-11</a>, skjermingsfradrag i <a href="https://lovdata.no/lov/1999-03-26-14/§12-12" target="_blank" rel="noopener">§ 12-12</a> og underskudd i <a href="/lov/skattelov/#sktl-14-6">§ 14-6</a>. Har foretaket renteinntekter, eller renter på gjeld som ikke er trukket fra i skjermingsgrunnlaget, skal personinntekten justeres for dem. Skjermingsrenten for 2026 kommer i januar 2027.</p>
           </div>
 
           <h3 class="sf-tema">Arbeid, trygd og pensjon</h3>
           <p class="sf-kilde">Står ferdig utfylt fra arbeidsgiveren. Sjekk mot lønnsslippen for desember, der det står «hittil i år».</p>
           <label class="sf-rad"><span class="sf-navn">Lønn <span class="sf-sub">feriepenger medregnet</span></span><span class="sf-felt"><input class="sf-num" id="smLonn" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
-          <label class="sf-rad"><span class="sf-navn">Trukket skatt <span class="sf-sub">forskuddstrekk</span></span><span class="sf-felt"><input class="sf-num" id="smTrekk" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
+          <label class="sf-rad"><span class="sf-navn">Trukket skatt <span class="sf-sub" id="smTrekkSub">forskuddstrekk</span></span><span class="sf-felt"><input class="sf-num" id="smTrekk" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
           <label class="sf-rad"><span class="sf-navn">Fagforeningskontingent <span class="sf-sub">høyst 8 700 kr gir fradrag</span></span><span class="sf-felt"><input class="sf-num" id="smFag" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
           <div class="sf-rad">
             <span class="sf-navn">Reise mellom hjem og jobb <span class="sf-sub">må du føre selv</span></span>
@@ -432,6 +469,47 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
             <span class="sf-eyebrow">Slik regnes skatten din</span>
             <table class="sf-tbl"><tbody id="sfRows"></tbody></table>
             <p class="sf-note">Regnet med satsene for 2026, som står nederst på siden. Et ekte skatteoppgjør kan avvike med noen kroner.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Aksjeselskap: fra resultatet i regnskapet til skattepliktig inntekt og 22 % skatt -->
+      <div class="sf-work" id="sfAs" hidden>
+        <div class="sf-card sf-skjema">
+          <div class="sf-head">
+            <div><span class="sf-eyebrow">Inntektsåret 2026</span><h2 id="sf-as-h">Skattemeldingen for aksjeselskapet</h2></div>
+            <span class="sf-meta">Leveres innen 31. mai 2027</span>
+          </div>
+
+          <h3 class="sf-tema">Resultatet i regnskapet</h3>
+          <p class="sf-kilde">Skatten starter med resultatet før skattekostnad i <a href="/regnskap/resultat/">resultatregnskapet</a>. Har du fylt det ut her på siden, kan du hente tallet.</p>
+          <label class="sf-rad"><span class="sf-navn">Resultat før skattekostnad <span class="sf-sub">overskudd, eller underskudd med minus</span></span><span class="sf-felt"><input class="sf-num" id="asRes" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span><button type="button" class="sf-fortegn" data-fortegn="asRes" aria-label="Bytt mellom pluss og minus">±</button></span></label>
+          <p class="sf-ut sf-hent" id="asHent"></p>
+
+          <h3 class="sf-tema">Forskjeller mellom regnskap og skatt</h3>
+          <p class="sf-kilde">Regnskapet og skatten følger ulike regler. Noen forskjeller er permanente, som representasjon uten fradrag og aksjeutbytte som er skattefritt. Andre jevner seg ut senere, som ulike avskrivninger. Les mer i <a href="/lov/regnskapsstandarder/#std-skatt">regnskapsstandardene om skatt</a>.</p>
+          <div class="sf-ekstra" id="asEkstra"></div>
+          <div class="sf-pluss">
+            <button type="button" class="sf-pluss-btn" id="asPlussBtn" aria-expanded="false" aria-controls="asPlussMeny"><span aria-hidden="true">+</span> Legg til linje</button>
+            <div class="sf-pluss-meny hidden" id="asPlussMeny"></div>
+          </div>
+
+          <h3 class="sf-tema">Underskudd</h3>
+          <label class="sf-rad"><span class="sf-navn">Underskudd fra tidligere år <span class="sf-sub">står i fjorårets skattemelding</span></span><span class="sf-felt"><input class="sf-num" id="asUnderskudd" type="text" inputmode="numeric" autocomplete="off" placeholder="0"><span class="sf-kr">kr</span></span></label>
+          <p class="sf-kilde">Hjemmel: underskudd i <a href="/lov/skattelov/#sktl-14-6">skatteloven § 14-6</a>. Satsen på 22 % vedtar Stortinget hvert år (<a href="/lov/skattelov/#sktl-15-1">§ 15-1</a>).</p>
+        </div>
+
+        <aside class="sf-side" aria-label="Foreløpig beregning for aksjeselskapet">
+          <div class="sf-res" aria-live="polite" aria-atomic="true">
+            <span class="sf-eyebrow">Foreløpig beregning</span>
+            <span class="sf-res-l" id="asResL">Fyll inn resultatet</span>
+            <span class="sf-res-v"><span id="asResV">0</span><span class="sf-kr">kr</span></span>
+            <p class="sf-res-d" id="asResD">Selskapet betaler 22 % skatt av den skattepliktige inntekten.</p>
+          </div>
+          <div class="sf-card sf-calc">
+            <span class="sf-eyebrow">Slik regnes skatten</span>
+            <table class="sf-tbl"><tbody id="asRows"></tbody></table>
+            <p class="sf-note">Betalbar skatt er det selskapet skal betale for 2026. Skattekostnaden i regnskapet tar også med utsatt skatt. Den avstemmes i <a href="/regnskap/skatteavstemming/">skatteavstemmingen</a>.</p>
           </div>
         </aside>
       </div>
@@ -761,7 +839,7 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
 </footer>
 
 <script defer src="/shared/site-shell.js?v=v358"></script>
-<script defer src="/shared/top-chrome.js?v=v534"></script>
+<script defer src="/shared/top-chrome.js?v=v536"></script>
 <script defer src="/shared/core.js?v=v528"></script>
 <script defer src="/shared/lang/no-lett/skatt.js?v=v528"></script>
 <script src="/shared/atmosphere.js?v=v8" defer></script>
@@ -771,18 +849,19 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
 <script>
 // ── Lag skattemeldingen: regner skatten for 2026 mens du fyller inn ──
 // Satsene leses fra shared/satser.js, som inntektskalkulatoren (/skatt/inntekt/). Tabellen «Satsene vi har brukt» nederst på siden er tekst og må følge med.
+// Tre utgaver: Privat, Bedrift → ENK (næringen kommer i eierens egen skattemelding) og Bedrift → AS (eget skjema, 22 % skatt).
 (function(){
-  var KEY = 'hv-skattemelding-v1';
+  var KEY = 'hv-skattemelding-v1', KEY_AS = 'hv-skattemelding-as-v1', KEY_MODUS = 'hv-skattemelding-modus';
   var S = HV_SATSER.skatt;
   var TRINN = S.trinn.map(function(t){ return [t.fra, t.til, t.sats]; });
   var MINSTE_RATE = S.minsteSats, MINSTE_MAX = S.minsteMaks, PERSON = S.personfradrag, ALM = 0.22;
-  var TRYGD = S.trygdLonn, TRYGD_NEDRE = S.trygdNedre, TRYGD_OPP = S.trygdOpptrapping;
+  var TRYGD = S.trygdLonn, TRYGD_NAERING = S.trygdNaering, TRYGD_NEDRE = S.trygdNedre, TRYGD_OPP = S.trygdOpptrapping;
   var FAG_MAX = S.fagforening, BSU_RATE = S.bsuSats, BSU_MAX = S.bsuMaksAar;
   var KM = S.reiseKm, REISE_EGEN = S.reiseEgenandel, REISE_TAK = S.reiseTak;
   var PASS_FORSTE = 15000, PASS_NESTE = 10000;
   var BOM_GRENSE = S.reiseBomGrense, AKSJE = S.aksjeFaktor;
 
-  // ── «+ Legg til linje»: flere inntekter og fradrag ──
+  // ── «+ Legg til linje» for privatpersoner (og ENK-eieren): flere inntekter og fradrag ──
   // Tak og regler er hentet fra fradragsresearchen (nov. 2026, kontrollert av to kontrollører). g: inn = inntekt,
   // fra = fradrag i alminnelig inntekt, reise = legges til reisefradraget før egenandelen. f = ganges med (aksjer),
   // tak = høyst. egen = brukeren skriver navnet selv. u = hjemmelen: vår lovside når vi har paragrafen, ellers Lovdata.
@@ -803,7 +882,22 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
     {id:'sarfradrag',  g:'fra',   n:'Særfradrag for lettere nedsatt arbeidsevne', sub:'høyst 9 180 kr', hj:'skatteloven § 6-82', u:LD + '6-82', tak:S.sarfradragErverv},
     {id:'egetFra',     g:'fra',   n:'Annet fradrag', egen:true, hj:'skatteloven § 6-1', u:'/lov/skattelov/#sktl-6-1'}
   ];
-  var LINJE = {}; LINJER.forEach(function(l){ LINJE[l.id] = l; });
+  // ── «+ Legg til linje» for aksjeselskap: forskjeller mellom regnskap og skatt ──
+  // g: pluss = øker skattepliktig inntekt, minus = reduserer den. f = andelen som teller (utbytte: 97 % er skattefritt).
+  var LINJER_AS = [
+    {id:'representasjon', g:'pluss', n:'Representasjon uten fradrag', sub:'for eksempel kundemiddager. Står som kostnad i regnskapet, men gir ikke fradrag', hj:'skatteloven § 6-21', u:LD + '6-21'},
+    {id:'tapAksjer',      g:'pluss', n:'Tap ved salg av aksjer (fritaksmetoden)', sub:'gir ikke fradrag, så det legges til igjen', hj:'skatteloven § 2-38', u:'/lov/skattelov/#sktl-2-38'},
+    {id:'avskrRegnskap',  g:'pluss', n:'Avskrivninger i regnskapet', sub:'legges til, og saldoavskrivningene trekkes fra i stedet', hj:'skatteloven § 14-40', u:'/lov/skattelov/#sktl-14-40'},
+    {id:'avsetningOpp',   g:'pluss', n:'Økning i avsetninger', sub:'for eksempel garanti. Gir fradrag først når plikten er endelig', hj:'skatteloven § 14-2', u:'/lov/skattelov/#sktl-14-2'},
+    {id:'gtkInn',         g:'pluss', n:'Inntekt fra gevinst- og tapskonto', sub:'minst 20 % av en positiv saldo hvert år', hj:'skatteloven § 14-45', u:LD + '14-45'},
+    {id:'egenPluss',      g:'pluss', n:'Annen økning', egen:true, hj:'skatteloven § 5-1', u:'/lov/skattelov/#sktl-5-1'},
+    {id:'utbytte',        g:'minus', n:'Utbytte fra aksjer (fritaksmetoden)', sub:'97 % er skattefritt. 3 % skattlegges, unntatt i konsern med over 90 % eierskap', hj:'skatteloven § 2-38', u:'/lov/skattelov/#sktl-2-38', f:0.97},
+    {id:'gevinstAksjer',  g:'minus', n:'Gevinst ved salg av aksjer (fritaksmetoden)', sub:'skattefri', hj:'skatteloven § 2-38', u:'/lov/skattelov/#sktl-2-38'},
+    {id:'saldoavskr',     g:'minus', n:'Saldoavskrivninger', sub:'avskrivningene etter skattens satser, for eksempel 24 % for varebiler', hj:'skatteloven § 14-43', u:LD + '14-43'},
+    {id:'avsetningNed',   g:'minus', n:'Nedgang i avsetninger', sub:'det som er brukt eller tilbakeført i år', hj:'skatteloven § 14-2', u:'/lov/skattelov/#sktl-14-2'},
+    {id:'gtkFra',         g:'minus', n:'Fradrag fra gevinst- og tapskonto', sub:'høyst 20 % av en negativ saldo hvert år', hj:'skatteloven § 14-45', u:LD + '14-45'},
+    {id:'egenMinus',      g:'minus', n:'Annen reduksjon', egen:true, hj:'skatteloven § 6-1', u:'/lov/skattelov/#sktl-6-1'}
+  ];
   // Det en linje faktisk teller: ganget med faktoren og begrenset av taket. Bom og ferge teller bare over grensen.
   function teller(l, belop){
     if(!belop) return 0;
@@ -811,32 +905,151 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
     var b = belop * (l.f || 1);
     return Math.round(l.tak != null ? Math.min(b, l.tak) : b);
   }
-  var FELT = ['smLonn', 'smTrekk', 'smFag', 'smKm', 'smDager', 'smRenteInn', 'smRenteUt', 'smBsu', 'smPass', 'smBarn'];
+  var FELT = ['smLonn', 'smTrekk', 'smFag', 'smKm', 'smDager', 'smRenteInn', 'smRenteUt', 'smBsu', 'smPass', 'smBarn', 'smNaeringRes', 'smSkjerming', 'smUnderskudd'];
+  var FELT_AS = ['asRes', 'asUnderskudd'];
   var EKS = {
     enkel: {smLonn:600000, smTrekk:150000, smFag:5000, smRenteUt:50000},
     // Nora fra eksempelet under. Skal gi 17 750 kr tilbake, som i tabellen «Slik regnes skatten hennes».
     nora:  {smLonn:640000, smTrekk:151200, smFag:6480, smKm:34, smDager:220, smRenteInn:2340, smRenteUt:76110, smBsu:15000, smEier:true, smPass:13200, smBarn:1},
     tom:   {}
   };
+  // ENK: overskudd 600 000 kr og 170 000 kr betalt i forskuddsskatt, ingen lønn.
+  var EKS_ENK = {enkel: {smNaeringRes:600000, smTrekk:170000}, tom: {}};
+  // AS: samme tall som eksemplene i regnskapsstandardene (representasjon 20 000, varebil 60 000 / 72 000).
+  var EKS_AS = {
+    enkel: {asRes:1000000, ekstra:[{id:'representasjon', v:20000}, {id:'avskrRegnskap', v:60000}, {id:'saldoavskr', v:72000}]},
+    tom: {}
+  };
 
   function el(id){ return document.getElementById(id); }
-  function tall(id){
-    var e = el(id); if(!e) return 0;
-    var n = parseFloat(String(e.value).replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace(/[^0-9.]/g, ''));
-    return isFinite(n) ? n : 0;
+  function tallAv(e){
+    if(!e) return 0;
+    var s = String(e.value).replace(/[\s  ]/g, '').replace(',', '.');
+    var neg = /^[-−]/.test(s);
+    var n = parseFloat(s.replace(/[^0-9.]/g, ''));
+    return isFinite(n) ? (neg ? -n : n) : 0;
   }
-  function kr(n){ return Math.round(n).toLocaleString('nb-NO').replace(/[\u00a0\u202f]/g, '\u00a0'); }
-  function felt(n){ return n ? Math.round(n).toLocaleString('nb-NO').replace(/[\u00a0\u202f]/g, ' ') : ''; }
+  // Feltene for privatpersoner kan ikke være negative. Resultatet i næringen og i AS-et kan det.
+  function tall(id){ return Math.max(0, tallAv(el(id))); }
+  function tallMedMinus(id){ return tallAv(el(id)); }
+  function kr(n){ return (n < 0 ? '−' : '') + Math.round(Math.abs(n)).toLocaleString('nb-NO').replace(/[  ]/g, ' '); }
+  function felt(n){ return n ? (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toLocaleString('nb-NO').replace(/[  ]/g, ' ') : ''; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
 
+  // ── «+ Legg til linje»: én liste (Privat eller AS) med meny, rader og lagring ──
+  function lagListe(o){
+    var boks = el(o.boks), meny = el(o.meny), pluss = el(o.pluss), MAP = {};
+    o.linjer.forEach(function(l){ MAP[l.id] = l; });
+    function lagRad(id, verdi, navn){
+      var l = MAP[id]; if(!l) return null;
+      var rad = document.createElement('div');
+      rad.className = 'sf-rad sf-x'; rad.setAttribute('data-id', id);
+      var ekstern = l.u.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
+      rad.innerHTML = '<span class="sf-navn">'
+        + (l.egen ? '<input class="sf-egen" type="text" autocomplete="off" placeholder="' + esc(l.n) + ': hva er det?" aria-label="Navn på linjen">' : '<span>' + esc(l.n) + '</span>')
+        + (l.sub ? '<span class="sf-sub">' + esc(l.sub) + '</span>' : '')
+        + '<span class="sf-hj">Hjemmel: <a href="' + l.u + '"' + ekstern + '>' + esc(l.hj) + '</a></span></span>'
+        + '<span class="sf-felt"><input class="sf-num" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + esc(l.n) + ', beløp">'
+        + '<span class="sf-kr">kr</span><button type="button" class="sf-fjern" aria-label="Fjern ' + esc(l.n.toLowerCase()) + '">×</button></span>';
+      var ut = document.createElement('p'); ut.className = 'sf-ut';
+      boks.appendChild(rad); boks.appendChild(ut);
+      var num = rad.querySelector('.sf-num'), egen = rad.querySelector('.sf-egen');
+      if(verdi) num.value = verdi;
+      if(egen && navn) egen.value = navn;
+      num.addEventListener('input', o.tegn);
+      if(egen) egen.addEventListener('input', o.tegn);
+      rad.querySelector('.sf-fjern').addEventListener('click', function(){
+        boks.removeChild(ut); boks.removeChild(rad); tegnMeny(); o.tegn(); pluss.focus();
+      });
+      return rad;
+    }
+    function radene(){ return [].slice.call(boks.querySelectorAll('.sf-x')); }
+    function tegnMeny(){
+      var har = {}; radene().forEach(function(r){ har[r.getAttribute('data-id')] = 1; });
+      var h = '';
+      o.grupper.forEach(function(gr){
+        h += '<span class="sf-gr">' + gr.n + '</span>';
+        o.linjer.forEach(function(l){
+          if(!gr.med(l)) return;
+          var opptatt = har[l.id] && !l.egen;
+          h += '<button type="button" data-id="' + l.id + '"' + (opptatt ? ' disabled' : '') + '><span>' + esc(l.n) + '</span>'
+            + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</button>';
+        });
+      });
+      meny.innerHTML = h;
+    }
+    function apne(pa){
+      meny.classList.toggle('hidden', !pa); pluss.setAttribute('aria-expanded', pa ? 'true' : 'false');
+      if(pa){ tegnMeny(); var f = meny.querySelector('button:not([disabled])'); if(f) f.focus(); }
+    }
+    pluss.addEventListener('click', function(){ apne(meny.classList.contains('hidden')); });
+    meny.addEventListener('click', function(e){
+      var b = e.target.closest('button[data-id]'); if(!b || b.disabled) return;
+      var rad = lagRad(b.getAttribute('data-id'));
+      apne(false);
+      if(rad){ var f = rad.querySelector('.sf-egen') || rad.querySelector('.sf-num'); f.focus(); }
+      o.tegn();
+    });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !meny.classList.contains('hidden')){ apne(false); pluss.focus(); } });
+    document.addEventListener('click', function(e){ if(!meny.classList.contains('hidden') && !pluss.parentNode.contains(e.target)) apne(false); });
+    return {
+      MAP: MAP,
+      // Tallene i radene, til utregningen
+      les: function(){
+        return radene().map(function(r){
+          var e = r.querySelector('.sf-egen');
+          return {id:r.getAttribute('data-id'), v:Math.max(0, tallAv(r.querySelector('.sf-num'))), n:e ? e.value.trim() : ''};
+        });
+      },
+      // Teksten under hver rad (hva den teller med)
+      utTekst: function(fn){
+        radene().forEach(function(r){
+          var l = MAP[r.getAttribute('data-id')];
+          r.nextElementSibling.textContent = fn(l, Math.max(0, tallAv(r.querySelector('.sf-num'))));
+        });
+      },
+      // Det som lagres: teksten i feltene, så de ser like ut neste gang
+      lagre: function(){
+        return radene().map(function(r){
+          var e = r.querySelector('.sf-egen');
+          return {id:r.getAttribute('data-id'), v:r.querySelector('.sf-num').value, n:e ? e.value : ''};
+        });
+      },
+      fyll: function(liste, formater){
+        boks.innerHTML = '';
+        (liste || []).forEach(function(e){ lagRad(e.id, formater ? felt(e.v) : e.v, e.n); });
+      }
+    };
+  }
+
+  // ── Hent tall fra resultatregnskapet (/regnskap/resultat/ lagrer resultat før skatt i hv-rr-arsresultat) ──
+  function fraRegnskapet(){
+    try { var r = JSON.parse(localStorage.getItem('hv-rr-arsresultat')); var v = r && r.forSkatt;
+      return (typeof v === 'number' && isFinite(v) && v !== 0) ? Math.round(v) : null; } catch(e){ return null; }
+  }
+  function visHent(feltId, utId, tegnFn){
+    var v = fraRegnskapet(), ut = el(utId);
+    if(v === null || Math.round(tallMedMinus(feltId)) === v){ ut.innerHTML = ''; return; }
+    ut.innerHTML = '<button type="button">Hent ' + kr(v) + ' kr fra resultatregnskapet</button>';
+    ut.firstChild.addEventListener('click', function(){ el(feltId).value = felt(v); tegnFn(); });
+  }
+
+  // ════════ Privat og ENK ════════
+  function trygdeavgift(lonn, naering){
+    // Samme grense og opptrapping for summen av lønn og næring: aldri mer enn 25 % av inntekten over nedre grense.
+    var sum = lonn + naering;
+    if(sum <= TRYGD_NEDRE) return 0;
+    return Math.round(Math.min(lonn * TRYGD + naering * TRYGD_NAERING, (sum - TRYGD_NEDRE) * TRYGD_OPP));
+  }
   function regn(v){
-    var o = {lonn:v.smLonn, renteInn:v.smRenteInn, renteUt:v.smRenteUt, trekk:v.smTrekk};
+    var o = {lonn:v.smLonn, renteInn:v.smRenteInn, renteUt:v.smRenteUt, trekk:v.smTrekk, enk:!!v.enk};
     o.minste = Math.round(Math.min(o.lonn * MINSTE_RATE, MINSTE_MAX));
     o.fag = Math.min(v.smFag, FAG_MAX);
     // Linjene fra «+ Legg til linje». Bom og ferge legges til reisen før taket og egenandelen (FSFIN § 6-44-4).
     o.ekstra = []; o.bom = 0;
     var inn = 0, fra = 0;
     (v.ekstra || []).forEach(function(e){
-      var l = LINJE[e.id], b = l ? teller(l, e.v) : 0;
+      var l = privat.MAP[e.id], b = l ? teller(l, e.v) : 0;
       if(!b) return;
       if(l.g === 'reise'){ o.bom += b; return; }
       if(l.g === 'inn') inn += b; else fra += b;
@@ -846,11 +1059,18 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
     o.reise = Math.round(Math.max(0, o.reiseBrutto - REISE_EGEN));
     var barn = Math.floor(v.smBarn) || (v.smPass > 0 ? 1 : 0);
     o.pass = Math.min(v.smPass, barn ? PASS_FORSTE + PASS_NESTE * (barn - 1) : 0);
-    o.alm = o.lonn + o.renteInn + inn - o.minste - o.renteUt - o.fag - o.pass - o.reise - fra;
+    // ENK: resultatet i næringen er alminnelig inntekt (også et underskudd). Personinntekten er resultatet minus
+    // skjermingsfradraget, og blir aldri negativ i året (negativ personinntekt føres videre, skatteloven § 12-13).
+    o.naering = o.enk ? v.smNaeringRes : 0;
+    o.pNaering = o.enk ? Math.max(0, v.smNaeringRes - v.smSkjerming) : 0;
+    var forUnderskudd = o.lonn + o.renteInn + inn + o.naering - o.minste - o.renteUt - o.fag - o.pass - o.reise - fra;
+    o.underskudd = o.enk ? Math.min(v.smUnderskudd, Math.max(0, forUnderskudd)) : 0;
+    o.alm = forUnderskudd - o.underskudd;
     o.grunnlag = Math.max(0, o.alm - PERSON);
     o.skattAlm = Math.round(o.grunnlag * ALM);
-    o.trinn = Math.round(TRINN.reduce(function(t, x){ return t + Math.max(0, Math.min(o.lonn, x[1]) - x[0]) * x[2]; }, 0));
-    o.trygd = Math.round(o.lonn <= TRYGD_NEDRE ? 0 : Math.min(o.lonn * TRYGD, (o.lonn - TRYGD_NEDRE) * TRYGD_OPP));
+    o.person = o.lonn + o.pNaering;
+    o.trinn = Math.round(TRINN.reduce(function(t, x){ return t + Math.max(0, Math.min(o.person, x[1]) - x[0]) * x[2]; }, 0));
+    o.trygd = trygdeavgift(o.lonn, o.pNaering);
     o.bsu = v.smEier ? 0 : Math.round(Math.min(v.smBsu, BSU_MAX) * BSU_RATE);
     o.bsu = Math.min(o.bsu, o.skattAlm + o.trinn + o.trygd);   // BSU kan ikke gi mer enn inntektsskatt og trygdeavgift (sktl. § 16-10)
     o.skatt = o.skattAlm + o.trinn + o.trygd - o.bsu;
@@ -858,126 +1078,74 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
     return o;
   }
 
-  // ── Radene som er lagt til ──
-  var boks = el('smEkstra'), meny = el('smPlussMeny'), pluss = el('smPlussBtn');
-  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]; }); }
-  function lagRad(id, verdi, navn){
-    var l = LINJE[id]; if(!l) return null;
-    var rad = document.createElement('div');
-    rad.className = 'sf-rad sf-x'; rad.setAttribute('data-id', id);
-    var ekstern = l.u.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : '';
-    rad.innerHTML = '<span class="sf-navn">'
-      + (l.egen ? '<input class="sf-egen" type="text" autocomplete="off" placeholder="' + esc(l.n) + ': hva er det?" aria-label="Navn på linjen">' : '<span>' + esc(l.n) + '</span>')
-      + (l.sub ? '<span class="sf-sub">' + esc(l.sub) + '</span>' : '')
-      + '<span class="sf-hj">Hjemmel: <a href="' + l.u + '"' + ekstern + '>' + esc(l.hj) + '</a></span></span>'
-      + '<span class="sf-felt"><input class="sf-num" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + esc(l.n) + ', beløp">'
-      + '<span class="sf-kr">kr</span><button type="button" class="sf-fjern" aria-label="Fjern ' + esc(l.n.toLowerCase()) + '">×</button></span>';
-    var ut = document.createElement('p'); ut.className = 'sf-ut';
-    boks.appendChild(rad); boks.appendChild(ut);
-    var num = rad.querySelector('.sf-num'), egen = rad.querySelector('.sf-egen');
-    if(verdi) num.value = verdi;
-    if(egen && navn) egen.value = navn;
-    num.addEventListener('input', tegn);
-    if(egen) egen.addEventListener('input', tegn);
-    rad.querySelector('.sf-fjern').addEventListener('click', function(){
-      boks.removeChild(ut); boks.removeChild(rad); tegnMeny(); tegn(); pluss.focus();
-    });
-    return rad;
-  }
-  function radene(){ return [].slice.call(boks.querySelectorAll('.sf-x')); }
-  function tegnMeny(){
-    var har = {}; radene().forEach(function(r){ har[r.getAttribute('data-id')] = 1; });
-    var h = '';
-    [['inn', 'Inntekter'], ['fra', 'Fradrag']].forEach(function(gr){
-      h += '<span class="sf-gr">' + gr[1] + '</span>';
-      LINJER.forEach(function(l){
-        if((gr[0] === 'inn') !== (l.g === 'inn')) return;
-        var opptatt = har[l.id] && !l.egen;
-        h += '<button type="button" data-id="' + l.id + '"' + (opptatt ? ' disabled' : '') + '><span>' + esc(l.n) + '</span>'
-          + (l.sub ? '<small>' + esc(l.sub) + '</small>' : '') + '</button>';
-      });
-    });
-    meny.innerHTML = h;
-  }
-  function apne(pa){
-    meny.classList.toggle('hidden', !pa); pluss.setAttribute('aria-expanded', pa ? 'true' : 'false');
-    if(pa){ tegnMeny(); var f = meny.querySelector('button:not([disabled])'); if(f) f.focus(); }
-  }
-  pluss.addEventListener('click', function(){ apne(meny.classList.contains('hidden')); });
-  meny.addEventListener('click', function(e){
-    var b = e.target.closest('button[data-id]'); if(!b || b.disabled) return;
-    var rad = lagRad(b.getAttribute('data-id'));
-    apne(false);
-    if(rad){ var f = rad.querySelector('.sf-egen') || rad.querySelector('.sf-num'); f.focus(); }
-    tegn();
-  });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !meny.classList.contains('hidden')){ apne(false); pluss.focus(); } });
-  document.addEventListener('click', function(e){ if(!meny.classList.contains('hidden') && !e.target.closest('.sf-pluss')) apne(false); });
-  function tallAv(e){
-    var n = parseFloat(String(e.value).replace(/[\s  ]/g, '').replace(',', '.').replace(/[^0-9.]/g, ''));
-    return isFinite(n) ? n : 0;
-  }
+  var privat = lagListe({boks:'smEkstra', meny:'smPlussMeny', pluss:'smPlussBtn', linjer:LINJER, tegn:tegn,
+    grupper:[{n:'Inntekter', med:function(l){ return l.g === 'inn'; }}, {n:'Fradrag', med:function(l){ return l.g !== 'inn'; }}]});
 
   function les(){
     var v = {}; FELT.forEach(function(id){ v[id] = tall(id); });
+    v.smNaeringRes = tallMedMinus('smNaeringRes');
     v.smEier = !!(el('smEier') && el('smEier').checked);
-    v.ekstra = radene().map(function(r){
-      var e = r.querySelector('.sf-egen');
-      return {id:r.getAttribute('data-id'), v:tallAv(r.querySelector('.sf-num')), n:e ? e.value.trim() : ''};
-    });
+    v.enk = modus === 'enk';
+    v.ekstra = privat.les();
     return v;
   }
   function tegn(){
-    var v = les(), o = regn(v), tom = !o.lonn && !o.renteInn && !o.ekstra.length;
-    var rader = [['Lønn', o.lonn]];
+    var v = les(), o = regn(v), tom = !o.lonn && !o.renteInn && !o.ekstra.length && !o.naering;
+    var forhand = o.enk ? 'betalt på forhånd' : 'trukket i lønnen';
+    var rader = [];
+    if(o.enk) rader.push([o.naering < 0 ? 'Underskudd i næringen' : 'Resultat i næringen', o.naering]);
+    rader.push([o.enk ? '+ Lønn' : 'Lønn', o.lonn]);
     if(o.renteInn) rader.push(['+ Renteinntekter', o.renteInn]);
     o.ekstra.forEach(function(e){ if(e.g === 'inn') rader.push(['+ ' + esc(e.n), e.b]); });
-    rader.push(['\u2212 Minstefradrag', o.minste]);
-    if(o.renteUt) rader.push(['\u2212 Renter på lån', o.renteUt]);
-    if(o.fag) rader.push(['\u2212 Fagforening', o.fag]);
-    if(o.pass) rader.push(['\u2212 Foreldrefradrag', o.pass]);
-    if(o.reise) rader.push(['\u2212 Reisefradrag', o.reise]);
+    rader.push(['− Minstefradrag', o.minste]);
+    if(o.renteUt) rader.push(['− Renter på lån', o.renteUt]);
+    if(o.fag) rader.push(['− Fagforening', o.fag]);
+    if(o.pass) rader.push(['− Foreldrefradrag', o.pass]);
+    if(o.reise) rader.push(['− Reisefradrag', o.reise]);
     o.ekstra.forEach(function(e){ if(e.g !== 'inn') rader.push(['− ' + esc(e.n), e.b]); });
-    rader.push(['= Alminnelig inntekt', o.alm, 'sum'], ['\u2212 Personfradrag', PERSON], ['= Grunnlag for 22\u00a0% skatt', o.grunnlag, 'sum'],
+    if(o.underskudd) rader.push(['− Underskudd fra tidligere år', o.underskudd]);
+    rader.push(['= Alminnelig inntekt', o.alm, 'sum'], ['− Personfradrag', PERSON], ['= Grunnlag for 22 % skatt', o.grunnlag, 'sum'],
       ['Skatt på alminnelig inntekt', o.skattAlm], ['Trinnskatt', o.trinn], ['Trygdeavgift', o.trygd]);
-    if(o.bsu) rader.push(['\u2212 BSU-fradrag', o.bsu]);
-    rader.push(['= Skatt for 2026', o.skatt, 'sum'], ['\u2212 Trukket i lønnen', o.trekk],
+    if(o.bsu) rader.push(['− BSU-fradrag', o.bsu]);
+    rader.push(['= Skatt for 2026', o.skatt, 'sum'], ['− ' + (o.enk ? 'Betalt på forhånd' : 'Trukket i lønnen'), o.trekk],
       [o.igjen >= 0 ? '= Penger tilbake' : '= Restskatt', Math.abs(o.igjen), 'sum stor']);
     el('sfRows').innerHTML = rader.map(function(r){
-      return '<tr' + (r[2] ? ' class="' + r[2] + '"' : '') + '><th scope="row">' + r[0] + '</th><td>' + (tom ? '\u2013' : kr(r[1])) + '</td></tr>';
+      return '<tr' + (r[2] ? ' class="' + r[2] + '"' : '') + '><th scope="row">' + r[0] + '</th><td>' + (tom ? '–' : kr(r[1])) + '</td></tr>';
     }).join('');
 
     var L = el('sfResL'), V = el('sfResV'), D = el('sfResD');
     if(tom){
-      L.textContent = 'Fyll inn lønnen din'; V.textContent = '0';
+      L.textContent = o.enk ? 'Fyll inn resultatet i næringen' : 'Fyll inn lønnen din'; V.textContent = '0';
       D.textContent = 'Øverst i den ekte skattemeldingen står det samme: hva du får tilbake eller må betale.';
     } else if(!o.trekk){
       L.textContent = 'Skatt for 2026'; V.textContent = kr(o.skatt);
-      D.textContent = 'Fyll inn trukket skatt, så ser du om du får penger tilbake.';
+      D.textContent = o.enk ? 'Fyll inn det du har betalt i forskuddsskatt og trekk, så ser du om du får penger tilbake.'
+        : 'Fyll inn trukket skatt, så ser du om du får penger tilbake.';
     } else {
       L.textContent = o.igjen > 0 ? 'Du får tilbake' : o.igjen < 0 ? 'Du må betale' : 'Skatten går akkurat opp';
       V.textContent = kr(Math.abs(o.igjen));
-      D.textContent = o.igjen >= 0 ? 'Skatten for året er ' + kr(o.skatt) + '\u00a0kr, og det er trukket ' + kr(o.trekk) + '\u00a0kr i lønnen.'
-        : 'Skatten for året er ' + kr(o.skatt) + '\u00a0kr, men det er bare trukket ' + kr(o.trekk) + '\u00a0kr i lønnen. Resten kalles restskatt.';
+      D.textContent = o.igjen >= 0 ? 'Skatten for året er ' + kr(o.skatt) + ' kr, og det er ' + forhand + ' ' + kr(o.trekk) + ' kr.'
+        : 'Skatten for året er ' + kr(o.skatt) + ' kr, men det er bare ' + forhand + ' ' + kr(o.trekk) + ' kr. Resten kalles restskatt.';
     }
     el('smReiseUt').textContent = !(v.smKm && v.smDager) ? ''
-      : o.reise ? 'Reisefradrag: ' + kr(o.reise) + '\u00a0kr. Det er ' + kr(o.reiseBrutto) + '\u00a0kr minus 12\u00a0000\u00a0kr som ikke gir fradrag.'
-      : 'Ingen fradrag: reisen gir ' + kr(o.reiseBrutto) + '\u00a0kr, og de første 12\u00a0000\u00a0kr teller ikke.';
+      : o.reise ? 'Reisefradrag: ' + kr(o.reise) + ' kr. Det er ' + kr(o.reiseBrutto) + ' kr minus 12 000 kr som ikke gir fradrag.'
+      : 'Ingen fradrag: reisen gir ' + kr(o.reiseBrutto) + ' kr, og de første 12 000 kr teller ikke.';
+    el('smNaeringUt').textContent = !o.enk || !o.naering ? ''
+      : o.naering < 0 ? 'Underskuddet trekkes fra den andre inntekten din. Personinntekten fra næringen blir 0.'
+      : 'Personinntekt fra næringen: ' + kr(o.pNaering) + ' kr. Trygdeavgift (10,8 %) og trinnskatt regnes av dette.';
+    if(o.enk) visHent('smNaeringRes', 'smNaeringHent', tegn); else el('smNaeringHent').innerHTML = '';
     // Under hver lagt til rad: hva den teller med når taket, faktoren eller grensen slår inn.
     var faktor = String(AKSJE).replace('.', ',');
-    radene().forEach(function(r){
-      var l = LINJE[r.getAttribute('data-id')], b = tallAv(r.querySelector('.sf-num')), t = teller(l, b);
-      r.nextElementSibling.textContent = !b ? ''
+    privat.utTekst(function(l, b){
+      var t = teller(l, b);
+      return !b ? ''
         : l.g === 'reise' ? (t ? 'Hele beløpet legges til reisefradraget før egenandelen.' : 'Under 3 300 kr gir ikke fradrag.')
         : l.f ? 'Teller ' + kr(t) + ' kr (' + kr(b) + ' × ' + faktor + ').'
         : (l.tak != null && b > l.tak) ? 'Bare ' + kr(t) + ' kr gir fradrag.' : '';
     });
     try{
       var snap = {smEier:v.smEier}; FELT.forEach(function(id){ snap[id] = el(id).value; });
-      snap.ekstra = radene().map(function(r){
-        var e = r.querySelector('.sf-egen');
-        return {id:r.getAttribute('data-id'), v:r.querySelector('.sf-num').value, n:e ? e.value : ''};
-      });
+      snap.ekstra = privat.lagre();
       localStorage.setItem(KEY, JSON.stringify(snap));
     }catch(e){}
   }
@@ -985,21 +1153,133 @@ input.sf-egen:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px
   function fyll(p){
     FELT.forEach(function(id){ el(id).value = felt(p[id]); });
     el('smEier').checked = !!p.smEier;
-    boks.innerHTML = '';
-    (p.ekstra || []).forEach(function(e){ lagRad(e.id, felt(e.v), e.n); });
+    privat.fyll(p.ekstra, true);
     tegn();
   }
+
+  // ════════ Aksjeselskap ════════
+  var selskap = lagListe({boks:'asEkstra', meny:'asPlussMeny', pluss:'asPlussBtn', linjer:LINJER_AS, tegn:tegnAS,
+    grupper:[{n:'Øker skattepliktig inntekt', med:function(l){ return l.g === 'pluss'; }}, {n:'Reduserer skattepliktig inntekt', med:function(l){ return l.g === 'minus'; }}]});
+  function tellerAS(l, belop){ return Math.round(belop * (l.f || 1)); }
+  function regnAS(v){
+    var o = {res:v.asRes, linjer:[]}, sum = v.asRes;
+    v.ekstra.forEach(function(e){
+      var l = selskap.MAP[e.id], b = l ? tellerAS(l, e.v) : 0;
+      if(!b) return;
+      sum += l.g === 'pluss' ? b : -b;
+      o.linjer.push({n:(l.egen && e.n) || l.n, g:l.g, b:b});
+    });
+    o.forUnderskudd = sum;
+    o.brukt = Math.min(v.asUnderskudd, Math.max(0, sum));
+    o.inntekt = sum - o.brukt;
+    o.skatt = Math.round(Math.max(0, o.inntekt) * ALM);
+    o.nytt = Math.max(0, -o.inntekt) + (v.asUnderskudd - o.brukt);   // underskudd som kan føres videre
+    return o;
+  }
+  function tegnAS(){
+    var v = {asRes:tallMedMinus('asRes'), asUnderskudd:tall('asUnderskudd'), ekstra:selskap.les()};
+    var o = regnAS(v), tom = !o.res && !o.linjer.length;
+    var rader = [['Resultat før skattekostnad', o.res]];
+    o.linjer.forEach(function(e){ rader.push([(e.g === 'pluss' ? '+ ' : '− ') + esc(e.n), e.b]); });
+    if(o.linjer.length) rader.push(['= Inntekt før underskudd', o.forUnderskudd, 'sum']);
+    if(o.brukt) rader.push(['− Underskudd fra tidligere år', o.brukt]);
+    rader.push(['= Skattepliktig inntekt', o.inntekt, 'sum'], ['Betalbar skatt, 22 %', o.skatt, 'sum stor']);
+    if(o.nytt) rader.push(['Underskudd som føres videre', o.nytt]);
+    el('asRows').innerHTML = rader.map(function(r){
+      return '<tr' + (r[2] ? ' class="' + r[2] + '"' : '') + '><th scope="row">' + r[0] + '</th><td>' + (tom ? '–' : kr(r[1])) + '</td></tr>';
+    }).join('');
+    var L = el('asResL'), V = el('asResV'), D = el('asResD');
+    if(tom){
+      L.textContent = 'Fyll inn resultatet'; V.textContent = '0';
+      D.textContent = 'Selskapet betaler 22 % skatt av den skattepliktige inntekten.';
+    } else if(o.inntekt <= 0){
+      L.textContent = 'Ingen skatt for 2026'; V.textContent = '0';
+      D.textContent = o.nytt ? 'Underskuddet på ' + kr(o.nytt) + ' kr kan trekkes fra overskudd i senere år.' : 'Den skattepliktige inntekten er null.';
+    } else {
+      L.textContent = 'Betalbar skatt for 2026'; V.textContent = kr(o.skatt);
+      D.textContent = 'Skattepliktig inntekt er ' + kr(o.inntekt) + ' kr. Selskapet betaler 22 % av dette.';
+    }
+    visHent('asRes', 'asHent', tegnAS);
+    selskap.utTekst(function(l, b){
+      return !b || !l.f ? '' : 'Trekkes fra: ' + kr(tellerAS(l, b)) + ' kr. Resten, ' + kr(b - tellerAS(l, b)) + ' kr, skattlegges.';
+    });
+    try{
+      var snap = {}; FELT_AS.forEach(function(id){ snap[id] = el(id).value; });
+      snap.ekstra = selskap.lagre();
+      localStorage.setItem(KEY_AS, JSON.stringify(snap));
+    }catch(e){}
+  }
+  function fyllAS(p){
+    FELT_AS.forEach(function(id){ el(id).value = felt(p[id]); });
+    selskap.fyll(p.ekstra, true);
+    tegnAS();
+  }
+
+  // ════════ Privat | Bedrift, og AS | ENK ════════
+  var modus = 'privat';
+  function settModus(m){
+    modus = m;
+    var bedrift = m !== 'privat';
+    document.querySelectorAll('.sf-seg-b[data-modus]').forEach(function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-modus') === 'bedrift') === bedrift ? 'true' : 'false'); });
+    document.querySelectorAll('.sf-seg-b[data-form]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-form') === m ? 'true' : 'false'); });
+    el('sfForm').hidden = !bedrift;
+    el('sfPriv').hidden = m === 'as';
+    el('sfAs').hidden = m !== 'as';
+    el('smNaering').hidden = m !== 'enk';
+    el('sfNoraPill').hidden = bedrift;
+    el('smFrist').textContent = m === 'enk' ? 'Leveres innen 31. mai 2027' : 'Leveres innen 30. april 2027';
+    el('smTrekkSub').textContent = m === 'enk' ? 'forskuddsskatt og forskuddstrekk' : 'forskuddstrekk';
+    try { localStorage.setItem(KEY_MODUS, m); } catch(e){}
+    if(m === 'as') tegnAS(); else tegn();
+  }
+  document.querySelectorAll('.sf-seg-b[data-modus]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var bedrift = b.getAttribute('data-modus') === 'bedrift';
+      if(bedrift === (modus !== 'privat')) return;
+      settModus(bedrift ? (sistForm || 'as') : 'privat');
+    });
+  });
+  var sistForm = null;
+  document.querySelectorAll('.sf-seg-b[data-form]').forEach(function(b){
+    b.addEventListener('click', function(){ sistForm = b.getAttribute('data-form'); settModus(sistForm); });
+  });
+
+  // ±: telefonens tastatur for tall har ofte ikke minus, så underskudd skrives med denne knappen.
+  document.querySelectorAll('.sf-fortegn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var f = el(b.getAttribute('data-fortegn')), v = f.value.trim();
+      f.value = /^[-−]/.test(v) ? v.replace(/^[-−]\s*/, '') : (v ? '-' + v : '-');
+      f.dispatchEvent(new Event('input', {bubbles:true})); f.focus();
+    });
+  });
+
+  // ── Start: lagrede tall, så riktig utgave ──
   try{
     var s = JSON.parse(localStorage.getItem(KEY));
     if(s){ FELT.forEach(function(id){ if(s[id] != null) el(id).value = s[id]; }); el('smEier').checked = !!s.smEier; }
-    if(s && s.ekstra) s.ekstra.forEach(function(e){ lagRad(e.id, e.v, e.n); });
+    if(s && s.ekstra) privat.fyll(s.ekstra);
+  }catch(e){}
+  try{
+    var sa = JSON.parse(localStorage.getItem(KEY_AS));
+    if(sa){ FELT_AS.forEach(function(id){ if(sa[id] != null) el(id).value = sa[id]; }); selskap.fyll(sa.ekstra); }
   }catch(e){}
   FELT.forEach(function(id){ el(id).addEventListener('input', tegn); });
+  FELT_AS.forEach(function(id){ el(id).addEventListener('input', tegnAS); });
   el('smEier').addEventListener('change', tegn);
   document.querySelectorAll('[data-sf]').forEach(function(b){
-    b.addEventListener('click', function(){ var p = EKS[b.getAttribute('data-sf')]; if(p) fyll(p); });
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-sf');
+      if(modus === 'as'){ if(EKS_AS[k]) fyllAS(EKS_AS[k]); }
+      else { var p = (modus === 'enk' ? EKS_ENK : EKS)[k]; if(p) fyll(p); }
+    });
   });
-  tegn();
+  // Adressen #as / #enk / #privat velger utgave (lenker fra regnskapet). Ellers: sist brukte, eller Bedrift fra menyvalget.
+  var start = (location.hash || '').slice(1), lagret = null, valg = null;
+  try { lagret = localStorage.getItem(KEY_MODUS); valg = localStorage.getItem('hvt-modus'); } catch(e){}
+  if(!/^(privat|as|enk)$/.test(start)) start = /^(privat|as|enk)$/.test(lagret || '') ? lagret : (valg === 'bedrift' ? 'as' : 'privat');
+  if(start !== 'privat') sistForm = start;
+  settModus(start);
+  tegnAS();
 })();
 </script>
 </body>

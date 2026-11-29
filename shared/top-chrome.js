@@ -893,10 +893,11 @@
   // MODUS_SIDER sier hvem hver side er for. Lengste treff vinner; alt som ikke står her er felles.
   // Budsjett ligger under /personlig/, men har både en privat- og en bedriftsutgave og sin egen
   // Privat | Bedrift-knapp på siden. Det er derfor felles og setter ikke valget selv.
+  // Skattemeldingen er felles av samme grunn (Privat, og Bedrift med AS eller ENK).
   var MODUS_SIDER = [
     ['/personlig/', 'privat'], ['/personlig/budsjett/', 'felles'], ['/boliglan/', 'privat'],
     ['/skatt/inntekt/', 'privat'], ['/skatt/formue/', 'privat'], ['/skatt/reise/', 'privat'],
-    ['/skatt/skattemelding/', 'privat'], ['/avgift/engangsavgift/', 'privat'], ['/kalkulator/lonnut/', 'privat'],
+    ['/avgift/engangsavgift/', 'privat'], ['/kalkulator/lonnut/', 'privat'],
     ['/selskap/', 'bedrift'], ['/regnskap/', 'bedrift'], ['/kalkyle/', 'bedrift'], ['/avansert/', 'bedrift'],
     ['/skatt/utbytte/', 'bedrift'], ['/skatt/uttak/', 'bedrift'], ['/avgift/aga/', 'bedrift'],
     ['/kalkulator/avs/', 'bedrift'], ['/kalkulator/dekningsbidrag/', 'bedrift'], ['/kalkulator/likviditet/', 'bedrift'],
