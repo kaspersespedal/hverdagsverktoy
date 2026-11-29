@@ -3256,6 +3256,8 @@ REGIONS['ar'] = {
     tcSubPink: 'زهري ناعم',
     tcThemeHendrix: 'هندريكس',
     tcSubHendrix: 'ملصق فيلمور',
+    tcThemeMessing: 'نحاسي',
+    tcSubMessing: 'معدن دافئ',
     // --- breadcrumb current-page labels ---
     crumbHere404html: 'الصفحة غير موجودة',
     crumbHereAvgiftEngangsavgift: 'ضريبة تسجيل السيارة',

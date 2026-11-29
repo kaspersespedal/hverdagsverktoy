@@ -474,5 +474,7 @@ REGIONS['no'] = {
     tcThemePink: "Rosa",
     tcSubPink: "Mykt blush",
     tcThemeHendrix: "Hendrix",
-    tcSubHendrix: "Fillmore-plakat"
+    tcSubHendrix: "Fillmore-plakat",
+    tcThemeMessing: "Messing",
+    tcSubMessing: "Varmt metall"
 };

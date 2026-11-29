@@ -28,7 +28,8 @@
     {k:'frost',   l:'Frost',     group:'light', sub:'Lys morgen',         pv:{bg:'#f7f9fc', ink:'#0f172a', accent:'#4f5fe5'}},
     {k:'glass',   l:'Glass',     group:'light', sub:'Glass og dis',       pv:{bg:'#e8edf6', ink:'#1a1a2e', accent:'#4151f2'}},
     {k:'pink',    l:'Rosa',      group:'light', sub:'Mykt blush',         pv:{bg:'#fffbfc', ink:'#3a2030', accent:'#bd3a5e'}},
-    {k:'hendrix', l:'Hendrix',   group:'light', sub:'Fillmore-plakat',    pv:{bg:'#fdf0d9', ink:'#2b0b3f', accent:'#c40e76'}}
+    {k:'hendrix', l:'Hendrix',   group:'light', sub:'Fillmore-plakat',    pv:{bg:'#fdf0d9', ink:'#2b0b3f', accent:'#c40e76'}},
+    {k:'messing', l:'Messing',   group:'light', sub:'Varmt metall',       pv:{bg:'#d8ad7e', ink:'#1a1714', accent:'#523310'}}
   ];
   // `hidden:true` tar språket ut av velgeren uten å fjerne koden: språkfila
   // ligger der fortsatt. ?lang=<kode> velger bare språket (core.js lagrer det i
@@ -294,6 +295,7 @@
   .sw-frost{background:#4f5fe5}
   .sw-glass{background:linear-gradient(135deg,#4151f2,#e8edf6)}
   .sw-pink{background:#bd3a5e}
+  .sw-messing{background:linear-gradient(135deg,#523310,#d8ad7e)}
 
   /* ── Theme switch: View-Transitions cross-fade ──────────
      The whole page dissolves softly from the old palette to the new one
@@ -510,7 +512,7 @@
        lagt inn før dette, så .tc-actions finnes når timer.js kaller init(). */
     if(!document.querySelector('script[src*="/shared/timer.js"]')){
       var timerScript = document.createElement('script');
-      timerScript.src = '/shared/timer.js?v=v7';
+      timerScript.src = '/shared/timer.js?v=v8';
       document.head.appendChild(timerScript);
     }
 
@@ -891,10 +893,11 @@
   // MODUS_SIDER sier hvem hver side er for. Lengste treff vinner; alt som ikke står her er felles.
   // Budsjett ligger under /personlig/, men har både en privat- og en bedriftsutgave og sin egen
   // Privat | Bedrift-knapp på siden. Det er derfor felles og setter ikke valget selv.
+  // Skattemeldingen er felles av samme grunn (Privat, og Bedrift med AS eller ENK).
   var MODUS_SIDER = [
     ['/personlig/', 'privat'], ['/personlig/budsjett/', 'felles'], ['/boliglan/', 'privat'],
     ['/skatt/inntekt/', 'privat'], ['/skatt/formue/', 'privat'], ['/skatt/reise/', 'privat'],
-    ['/skatt/skattemelding/', 'privat'], ['/avgift/engangsavgift/', 'privat'], ['/kalkulator/lonnut/', 'privat'],
+    ['/avgift/engangsavgift/', 'privat'], ['/kalkulator/lonnut/', 'privat'],
     ['/selskap/', 'bedrift'], ['/regnskap/', 'bedrift'], ['/kalkyle/', 'bedrift'], ['/avansert/', 'bedrift'],
     ['/skatt/utbytte/', 'bedrift'], ['/skatt/uttak/', 'bedrift'], ['/avgift/aga/', 'bedrift'],
     ['/kalkulator/avs/', 'bedrift'], ['/kalkulator/dekningsbidrag/', 'bedrift'], ['/kalkulator/likviditet/', 'bedrift'],

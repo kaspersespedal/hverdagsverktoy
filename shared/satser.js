@@ -78,6 +78,8 @@
       ips:              25000,   // individuell sparing til pensjon
       gaver:            25000,   // gaver til frivillige organisasjoner
       gaverMin:         500,     // gaver under dette gir ikke fradrag (skatteloven § 6-50)
+      aksjeFaktor:      1.72,    // utbytte, gevinst og tap på aksjer ganges med dette (skatteloven §§ 10-11 og 10-31, skatteetaten.no/satser)
+      sarfradragErverv: 9180,    // særfradrag for lettere nedsatt ervervsevne, høyst (skatteloven § 6-82)
       bsuSats:          0.10,
       bsuMaksAar:       27500,
       bsuMaksTotalt:    300000,
