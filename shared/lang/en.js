@@ -3490,6 +3490,8 @@ REGIONS['en'] = {
     tcSubPink: 'Soft blush',
     tcThemeHendrix: 'Hendrix',
     tcSubHendrix: 'Fillmore poster',
+    tcThemeMessing: 'Brass',
+    tcSubMessing: 'Warm metal',
     // --- breadcrumb current-page labels ---
     crumbHere404html: 'Page not found',
     crumbHereAvgiftEngangsavgift: 'Vehicle registration tax',

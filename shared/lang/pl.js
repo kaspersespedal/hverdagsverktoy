@@ -3201,6 +3201,8 @@ REGIONS['pl'] = {
     tcSubPink: 'Delikatny róż',
     tcThemeHendrix: 'Hendrix',
     tcSubHendrix: 'Plakat Fillmore',
+    tcThemeMessing: 'Mosiądz',
+    tcSubMessing: 'Ciepły metal',
     // --- breadcrumb current-page labels ---
     crumbHere404html: 'Nie znaleziono strony',
     crumbHereAvgiftEngangsavgift: 'Podatek rejestracyjny od samochodu',

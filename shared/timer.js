@@ -386,7 +386,7 @@ var CSS = [
 '/* De fire lyse temaene: --accent forsvinner mot hvit flate, og lys tekst',
 '   på en --accent-knapp faller under AA. Samme grep som i enkel-kalkulatoren',
 '   (PR #216): hele trioen ned et hakk, og fyllet blandes mot blekket. */',
-'html:is([data-theme="frost"],[data-theme="glass"],[data-theme="pink"],[data-theme="hendrix"]) .tmr{',
+'html:is([data-theme="frost"],[data-theme="glass"],[data-theme="pink"],[data-theme="hendrix"],[data-theme="messing"]) .tmr{',
 '  --tmr-accent:var(--accent-deep);',
 '  --tmr-fill-a:color-mix(in srgb, var(--accent-deep) 82%, var(--ink));',
 '  --tmr-fill-b:color-mix(in srgb, var(--accent-deep) 66%, var(--ink))}',

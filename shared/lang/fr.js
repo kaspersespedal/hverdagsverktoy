@@ -3212,6 +3212,8 @@ REGIONS['fr'] = {
     tcSubPink: 'Blush poudré',
     tcThemeHendrix: 'Hendrix',
     tcSubHendrix: 'Affiche Fillmore',
+    tcThemeMessing: 'Laiton',
+    tcSubMessing: 'Métal chaud',
     // --- breadcrumb current-page labels ---
     crumbHere404html: 'Page introuvable',
     crumbHereAvgiftEngangsavgift: 'Taxe d\'immatriculation auto',

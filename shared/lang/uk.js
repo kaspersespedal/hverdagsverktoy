@@ -10902,6 +10902,8 @@ REGIONS['uk']._ph = {
 ["tcSubPink","М’який рум’янець"],
 ["tcThemeHendrix","Hendrix"],
 ["tcSubHendrix","Афіша Fillmore"],
+["tcThemeMessing","Латунь"],
+["tcSubMessing","Теплий метал"],
 ["crumbHere404html","Сторінку не знайдено"],
 ["crumbHereAvgiftEngangsavgift","Разовий податок на авто"],
 ["crumbHereBoliglanBsu","BSU-калькулятор"],
