@@ -311,6 +311,8 @@ REGIONS['no'] = {
     tcSubPink: "Mykt blush",
     tcThemeHendrix: "Hendrix",
     tcSubHendrix: "Fillmore-plakat",
+    tcThemeMessing: "Messing",
+    tcSubMessing: "Varmt metall",
     crumbHere404html: "Siden finnes ikke",
     crumbHerePersonvern: "Personvern"
 };

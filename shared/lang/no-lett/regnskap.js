@@ -382,6 +382,8 @@ REGIONS['no'] = {
     tcSubPink: "Mykt blush",
     tcThemeHendrix: "Hendrix",
     tcSubHendrix: "Fillmore-plakat",
+    tcThemeMessing: "Messing",
+    tcSubMessing: "Varmt metall",
     crumbHereRegnskapBalanse: "Balanse",
     crumbHereRegnskapKontantstrom: "Kontantstrøm",
     crumbHereRegnskapKontoplan: "Kontoplan NS 4102",
