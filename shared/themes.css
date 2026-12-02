@@ -684,3 +684,25 @@ html:is([data-theme="frost"],[data-theme="glass"],[data-theme="pink"],[data-them
 }
 
 /* Theme + language menus, ⌘K hint, ticker — see top-chrome.js */
+
+/* ── Paragraflenker i løpende tekst («§ 6-1») ──
+   En lenke til en paragraf hadde ingen egen farge, så nettleseren ga den sin
+   standardblå: rgb(0,0,238) i lyse temaer og lyseblå i mørke. Lenkene har ingen
+   klasse, så :not([class]) treffer dem. Brødsmula øverst på lovsidene er også
+   klasseløs, men peker på /lov/ selv og holdes utenfor med :not([href="/lov/"]);
+   de andre lenkene dit har klasse (.tab, .crumb-back, .qc) og sin egen stil.
+   :where() gjør regelen vektløs (spesifisitet 0): den slår nettleserens standard,
+   men taper mot enhver verdi siden selv har satt på lenken – derfor endrer den bare
+   de lenkene som sto uten farge. Understreket ligger i text-decoration og ikke i
+   border-bottom, så en side som alt understreker lenken (.sa .it-std a på
+   /avansert/ifrs/) ikke får to streker under hverandre. */
+:where(a[href^="/lov/"]:not([href="/lov/"]):not([class])){
+  color:var(--accent-2);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset:2px;
+  transition:color .2s var(--ease, ease), text-decoration-color .2s var(--ease, ease);
+}
+@media (hover:hover){
+  :where(a[href^="/lov/"]:not([href="/lov/"]):not([class]):hover){text-decoration-color:currentColor}
+}

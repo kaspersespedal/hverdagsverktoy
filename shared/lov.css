@@ -239,18 +239,23 @@
 .lov-shell.is-searching .lov-chapter .par.is-extra{display:grid}
 
 /* ── Paragraflenker i løpende tekst («§ 6-1») ──
-   Lenker til en paragraf hadde ingen egen farge, så nettleseren ga dem sin
-   standardblå: rgb(0,0,238) i lyse temaer og lyseblå i mørke. De har ingen klasse;
-   lenkene med klasse (.tab, .crumb-back, .qc) peker på /lov/ selv og har sin egen
-   stil, så :not([class]) treffer nettopp paragraflenkene.
+   En lenke til en paragraf hadde ingen egen farge, så nettleseren ga den sin
+   standardblå: rgb(0,0,238) i lyse temaer og lyseblå i mørke. Lenkene har ingen
+   klasse, så :not([class]) treffer dem. Brødsmula øverst på lovsidene er også
+   klasseløs, men peker på /lov/ selv og holdes utenfor med :not([href="/lov/"]);
+   de andre lenkene dit har klasse (.tab, .crumb-back, .qc) og sin egen stil.
    :where() gjør regelen vektløs (spesifisitet 0): den slår nettleserens standard,
-   men taper mot enhver farge siden selv har satt på lenken – derfor endrer den bare
-   de lenkene som sto uten farge. */
-:where(a[href^="/lov/"]:not([class])){
-  color:var(--accent-2);text-decoration:none;
-  border-bottom:1px solid var(--line-2);
-  transition:color .2s var(--ease), border-color .2s var(--ease);
+   men taper mot enhver verdi siden selv har satt på lenken – derfor endrer den bare
+   de lenkene som sto uten farge. Understreket ligger i text-decoration og ikke i
+   border-bottom, så en side som alt understreker lenken (.sa .it-std a på
+   /avansert/ifrs/) ikke får to streker under hverandre. */
+:where(a[href^="/lov/"]:not([href="/lov/"]):not([class])){
+  color:var(--accent-2);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb, currentColor 38%, transparent);
+  text-underline-offset:2px;
+  transition:color .2s var(--ease, ease), text-decoration-color .2s var(--ease, ease);
 }
 @media (hover:hover){
-  :where(a[href^="/lov/"]:not([class])):hover{border-bottom-color:currentColor}
+  :where(a[href^="/lov/"]:not([href="/lov/"]):not([class]):hover){text-decoration-color:currentColor}
 }
