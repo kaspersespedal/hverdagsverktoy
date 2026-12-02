@@ -2389,9 +2389,8 @@ html[data-theme="glass"] .tmr-pop{ background:var(--menu-bg); }
 /* Fire smale kort på rad: tre månedsnavn på aksen gikk i hverandre («OKT 24OKT 25OKT 26»).
    Da står bare første og siste; visibility (ikke display) holder dem ytterst i hver ende. */
 @media (min-width:881px) and (max-width:1099px){
-  :is(#dfCard,#kpCard,#blCard) .widget-axis span:nth-child(2){visibility:hidden}
-  /* Med «Vis mer» (#gammelPC) får aksen vanlig skriftstørrelse, og da gikk også valutadatoene i hverandre. */
-  .daily.vis-mer #fxCard .widget-axis span:nth-child(2){visibility:hidden}
+  /* Valutakortet også: «22. okt.» og «12. nov.» sto kant i kant i kort visning, ikke bare med «Vis mer». */
+  :is(#dfCard,#kpCard,#blCard,#fxCard) .widget-axis span:nth-child(2){visibility:hidden}
 }
 /* Værrutene vises bare på PC (de korte kortene i #gammelPC). Like høye som grafen med akse i
    nabokortene (80 + 5 + 10 px). Hårstreker mellom rutene i stedet for en farget rute rundt
@@ -2936,6 +2935,13 @@ html[data-theme]:is([lang="pl"],[lang="uk"]){
 /* Fire smale kort på rad: datoene under grafene får ikke plass med 9,5 px, så de står i 8,5 som før. */
 @media (min-width:881px) and (max-width:1099px){
   html[data-theme] .daily:not(.vis-mer) .widget-axis{font-size:8.5px}
+  /* Her er kortet 156 px bredt innvendig, mens topplinja («BOLIGLÅNSRENTE» + «+0,10 pp») trenger 188.
+     Linja brakk ikke, og siden kortets egen rutenett-kolonne var «auto», vokste den til 188 – da stakk
+     både topplinja og grafen under ut i nabokortet. Kolonnen låses til kortbredden, og topplinja får
+     brekke: etiketten øverst, endringen under. Mindre luft over, så de to linjene holder seg innenfor
+     de 44 px topplinja har i alle kort – ellers står tallene på ulik høyde fra kort til kort. */
+  html[data-theme] .daily-grid > .widget{grid-template-columns:minmax(0,1fr)}
+  html[data-theme] .daily-grid > .widget > .widget-top{flex-wrap:wrap;align-content:center;row-gap:1px;padding-top:12px}
 }
 /* Nettbrett: mindre luft over tittelen, som i v242 */
 @media (min-width:641px) and (max-width:900px){
