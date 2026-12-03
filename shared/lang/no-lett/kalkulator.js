@@ -1,5 +1,5 @@
-// Hverdagsverktøy — no-lett/kalkulator.js: utdrag av no.js for 19 side(r):
-// /kalkulator/avs/ /kalkulator/datoer/ /kalkulator/dekningsbidrag/ /kalkulator/enkel/ /kalkulator/ferie/ /kalkulator/finance/ /kalkulator/ /kalkulator/kroneverdi/ /kalkulator/likviditet/ /kalkulator/lonnut/ /kalkulator/npv/ /kalkulator/prosent/ /kalkulator/rente/ /kalkulator/scientific/ /kalkulator/tilbud/ /kalkulator/timepris/ /kalkulator/timer/ /kalkulator/unit/ /kalkulator/valgevinst/
+// Hverdagsverktøy — no-lett/kalkulator.js: utdrag av no.js for 20 side(r):
+// /kalkulator/avs/ /kalkulator/datoer/ /kalkulator/dekningsbidrag/ /kalkulator/enkel/ /kalkulator/ferie/ /kalkulator/finance/ /kalkulator/ /kalkulator/kroneverdi/ /kalkulator/likviditet/ /kalkulator/lonnut/ /kalkulator/npv/ /kalkulator/prosent/ /kalkulator/rente/ /kalkulator/scientific/ /kalkulator/tilbud/ /kalkulator/timepris/ /kalkulator/timer/ /kalkulator/unit/ /kalkulator/valgevinst/ /kalkulator/vekstfaktor/
 // Generert av scripts/gen-no-lett.js — ikke rediger for hånd.
 REGIONS['no'] = {
     flag: "no",
