@@ -44,9 +44,10 @@ const SJEKK = process.argv.includes('--sjekk');
 
 // Delte skript som lastes av et annet skript, ikke av sidens egen <script>-lenke.
 const LASTER_OGSA = {
-  '/shared/top-chrome.js': ['/shared/timer.js'],
+  '/shared/top-chrome.js': ['/shared/timer.js', '/shared/ordforklaring.js'],
   '/shared/site-shell.js': ['/shared/learn.js'],
   '/shared/search.js': ['/shared/ordliste.js', '/shared/search-intents.js'],
+  // Lære-modus henter ordlista først når noen slår modusen på
   '/shared/ordforklaring.js': ['/shared/ordliste.js']
 };
 // Haler koden setter på et ord: forklaringsboksene (renderHowto), flertall (_one, _few …), løpenummer.
