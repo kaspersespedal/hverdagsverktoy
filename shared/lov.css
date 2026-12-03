@@ -237,3 +237,25 @@
 .lov-shell.is-searching .chap-pager{display:none}
 .lov-shell.is-searching .lov-body .lov-chapter{display:block;margin-bottom:64px}
 .lov-shell.is-searching .lov-chapter .par.is-extra{display:grid}
+
+/* ── Paragraflenker i løpende tekst («§ 6-1») ──
+   En lenke til en paragraf hadde ingen egen farge, så nettleseren ga den sin
+   standardblå: rgb(0,0,238) i lyse temaer og lyseblå i mørke. Lenkene har ingen
+   klasse, så :not([class]) treffer dem. Brødsmula øverst på lovsidene er også
+   klasseløs, men peker på /lov/ selv og holdes utenfor med :not([href="/lov/"]);
+   de andre lenkene dit har klasse (.tab, .crumb-back, .qc) og sin egen stil.
+   :where() gjør regelen vektløs (spesifisitet 0): den slår nettleserens standard,
+   men taper mot enhver verdi siden selv har satt på lenken.
+
+   Regelen setter bare fargen, aldri hvordan understreket ser ut. Grunnen er at
+   :where() nulles per EGENSKAP, ikke per regel: en egenskap siden ikke selv
+   setter, slår alltid gjennom. `.rr-source a` (regnskap/resultat, balanse og
+   kontantstrom) setter color, men ikke text-decoration-color – der taper fargen
+   vår, mens en dempet strekfarge ville vunnet og visket ut det eneste som skilte
+   lenken fra teksten rundt. Uten den deklarasjonen arver streken currentColor,
+   akkurat som før. Hvordan streken ser ut i løpende tekst eies av husregelen i
+   site-shell.css (--line-warm, 3 px), som setter samme --accent-2 som her. */
+:where(a[href^="/lov/"]:not([href="/lov/"]):not([class])){
+  color:var(--accent-2);
+  text-decoration:underline;
+}
