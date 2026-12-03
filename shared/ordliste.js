@@ -409,7 +409,8 @@ window.HVT_ORDLISTE = [
 
   // ── Privatøkonomi ──
   {id:'brutto-og-netto',ord:'Brutto og netto',omr:'Privatøkonomi',tekst:'Brutto er beløpet før noe er trukket fra, netto er det som er igjen etterpå. Bruttolønn er før skatt, nettolønn er det du får utbetalt.',side:'/personlig/lonn/',alias:['brutto','netto']},
-  {id:'prosentpoeng',ord:'Prosentpoeng',omr:'Privatøkonomi',tekst:'Forskjellen mellom to prosenttall. Går renten fra 4 % til 5 %, har den steget ett prosentpoeng, men 25 prosent.'},
+  {id:'prosentpoeng',ord:'Prosentpoeng',omr:'Privatøkonomi',tekst:'Forskjellen mellom to prosenttall. Går renten fra 4 % til 5 %, har den steget ett prosentpoeng, men 25 prosent.',side:'/kalkulator/vekstfaktor/#del-8'},
+  {id:'vekstfaktor',ord:'Vekstfaktor',omr:'Privatøkonomi',tekst:'Tallet du ganger med for å få den nye verdien etter en endring i prosent. Øker noe med 15 %, er vekstfaktoren 1,15. Går det ned 15 %, er den 0,85.',side:'/kalkulator/vekstfaktor/',direkte:1,alias:['vekst faktor']},
   {id:'rentes-rente',ord:'Rentes rente',omr:'Privatøkonomi',tekst:'At du får rente også på rentene du har fått før. Over mange år får det sparepengene til å vokse stadig raskere.',side:'/personlig/spare/'},
   {id:'avkastning',ord:'Avkastning',omr:'Privatøkonomi',tekst:'Det en investering gir tilbake i form av renter, utbytte eller økt verdi, ofte målt i prosent per år.',side:'/personlig/aksjer/'},
   {id:'indeksfond',ord:'Indeksfond',omr:'Privatøkonomi',tekst:'Et fond som kjøper alle aksjene i en indeks i stedet for å velge ut noen. Gir lave kostnader og god spredning.',side:'/personlig/konto/#lrn-ko-i',direkte:1,alias:['indeks-fond']},
