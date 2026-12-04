@@ -1,9 +1,16 @@
 /* ═══════════════════════════════════════════════════════════
-   Hverdagsverktøy — ordforklaring der du leser (PRØVE)
-   Første gang et ord fra ordlista (shared/ordliste.js) står i teksten på sida,
-   får det prikket understrek. Pek på det (PC) eller trykk på det (mobil), så
-   vises forklaringen i en liten boble med lenke til ordlista.
-   Bare på norsk: ordlista finnes bare på norsk ennå.
+   Hverdagsverktøy — lære-modus: ordforklaring der du leser
+   Slås av og på med knappen i toppen (shared/top-chrome.js, 'hvt-laeremodus').
+   Når den er på: første gang et ord fra ordlista (shared/ordliste.js) står i
+   teksten på sida, får det prikket understrek. Pek på det (PC), trykk på det
+   (mobil) eller gå dit med tabulator, så vises forklaringen i en liten boble
+   med lenke til ordlista.
+
+   Bare på norsk: ordlista finnes bare på norsk ennå. Knappen skjuler seg selv
+   på de andre språkene, og merkingen her nekter uansett.
+
+   Ordlista er 100 kB, så ingenting hentes før modusen faktisk slås på. Derfor
+   er denne fila bare et skall som top-chrome laster; alt arbeid skjer i pa().
    ═══════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
@@ -13,19 +20,36 @@
                   'ledd','termin','forfall','gevinst','avkastning','balanse','pant','toll','tap','stiftelse','konkurs',
                   'selvstendig','notert','tariff','frafall','spredning','ideell','kontinuitet','akkord','diett','skjønn',
                   'vederlag','refusjon','markedsverdi','egenandel','hefter','innmat'];
+  // Positiv liste over blokkene ordene får merkes i: brødtekst, lister, tabellceller,
+  // lovsitater og bildetekster. Alt annet er stengt ute — en ny kloss på en side må be
+  // om merking, ikke be seg fri fra den. Det holder kalkulatorenes egne <div> og <span>
+  // utenfor (tallruter, regnestykkene i .lrn-f, etiketter), der et <span> rundt et ord
+  // ikke hører hjemme og koden rundt leser teksten selv.
+  var TILLATT = 'p,li,dd,td,th,blockquote,figcaption';
+  // Inne i en tillatt blokk er disse likevel stengt: lenketekst, knapper, kode og
+  // overskrifter skal stå urørt.
   var HOPP = 'a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,summary,dt,code,pre,svg,nav,header,footer,' +
              '.tabs-wrap,.crumb,.page-title,.page-lead,.hv-ord,.search-dropdown,#site-search,[data-ord-hopp]';
 
+  var ordene = {};        // id → ordet, fylt av merk() og lest av boblen
+  var paa = false;        // er lære-modus slått på nå
+  var klar = false;       // stil, boble og lyttere er lagt inn (gjøres én gang)
+  var lukk = function(){};// klargjor() setter denne til boblens skjul()
+
   function sprak(){
     try { if(typeof region !== 'undefined' && region) return region; } catch(e){}
-    return document.documentElement.getAttribute('data-lang') || 'no';
+    var l = document.documentElement.getAttribute('lang') || '';
+    if(l === 'nb' || l === 'no') return 'no';
+    return l || 'no';
   }
   function hent(ferdig){
     if(window.HVT_ORDLISTE) return ferdig();
     var s = document.createElement('script');
+    // Samme ?v= som i search.js, ellers hentes de 100 kB to ganger
     s.src = '/shared/ordliste.js?v=v502';
     s.async = true;
     s.onload = ferdig;
+    s.onerror = function(){ paa = false; };
     document.head.appendChild(s);
   }
   function rx(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -33,6 +57,9 @@
   function merk(){
     var main = document.querySelector('main');
     if(!main || sprak() !== 'no' || !window.HVT_ORDLISTE) return;
+    // Ikke på ordlista selv: der står forklaringen i teksten, og boblen ville
+    // bare lenket til sida man allerede er på.
+    if(location.pathname.indexOf('/ordliste/') === 0) return;
     var perForm = {}, former = [];
     window.HVT_ORDLISTE.forEach(function(o){
       [o.ord.split(/ — | \(/)[0]].concat(o.alias || []).forEach(function(n){
@@ -44,12 +71,14 @@
     former.sort(function(a, b){ return b.length - a.length; }); // «utsatt skatt» før «skatt»
     var re = new RegExp('(^|[^a-zæøå0-9])(' + former.map(rx).join('|') + ')(ene|en|et|er|ne|a|s)?(?![a-zæøå0-9])', 'i');
 
-    var brukt = {}, antall = 0, noder = [];
+    var antall = 0, noder = [];
+    ordene = {};
     var tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
       acceptNode: function(n){
         if(!n.nodeValue || n.nodeValue.length < 4) return NodeFilter.FILTER_REJECT;
         var p = n.parentElement;
-        if(!p || p.closest(HOPP) || p.closest('[hidden]')) return NodeFilter.FILTER_REJECT;
+        if(!p || !p.closest(TILLATT)) return NodeFilter.FILTER_REJECT;
+        if(p.closest(HOPP) || p.closest('[hidden]')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -63,7 +92,7 @@
         var start = 0, funnet = null;
         while(m){
           var o = perForm[m[2].toLowerCase()];
-          if(o && !brukt[o.id]){ funnet = { m: m, o: o, i: start + m.index + m[1].length }; break; }
+          if(o && !ordene[o.id]){ funnet = { m: m, o: o, i: start + m.index + m[1].length }; break; }
           start += m.index + m[0].length;
           m = re.exec(node.nodeValue.slice(start));
         }
@@ -79,18 +108,37 @@
         span.setAttribute('data-ord', funnet.o.id);
         ordNode.parentNode.replaceChild(span, ordNode);
         span.appendChild(ordNode);
-        brukt[funnet.o.id] = funnet.o;
+        ordene[funnet.o.id] = funnet.o;
         antall++;
       }
     }
-    if(antall) koble(brukt);
+    return antall;
   }
 
-  function koble(ordene){
+  // Av igjen: ordet legges tilbake som ren tekst, og nabobitene smeltes sammen
+  // med normalize(). Uten den ville teksten blitt stående i tre stykker, og
+  // neste gang modusen slås på ville et ord på tvers av en skjøt ikke bli funnet.
+  function avmerk(){
+    var spans = document.querySelectorAll('.hv-ord');
+    var foreldre = [];
+    for(var i = 0; i < spans.length; i++){
+      var s = spans[i], p = s.parentNode;
+      if(!p) continue;
+      p.replaceChild(document.createTextNode(s.textContent), s);
+      if(foreldre.indexOf(p) < 0) foreldre.push(p);
+    }
+    for(var j = 0; j < foreldre.length; j++) foreldre[j].normalize();
+    ordene = {};
+  }
+
+  function klargjor(){
+    if(klar) return;
+    klar = true;
     var st = document.createElement('style');
     st.textContent =
       '.hv-ord{text-decoration:underline dotted;text-decoration-color:var(--ink3,#888);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}' +
-      '.hv-ord:hover,.hv-ord:focus-visible,.hv-ord[aria-expanded="true"]{text-decoration-color:var(--accent-2,currentColor)}' +
+      '.hv-ord:focus-visible,.hv-ord[aria-expanded="true"]{text-decoration-color:var(--accent-2,currentColor)}' +
+      '@media (hover: hover){.hv-ord:hover{text-decoration-color:var(--accent-2,currentColor)}}' +
       '.hv-ord:focus-visible{outline:2px solid var(--accent-2,currentColor);outline-offset:2px}' +
       '#hv-ord-boble{position:fixed;z-index:9999;max-width:min(320px,calc(100vw - 24px));padding:11px 13px;' +
         'background:var(--surface,#fff);color:var(--ink2,#333);border:1px solid var(--line,#ccc);border-radius:8px;' +
@@ -141,8 +189,10 @@
       aktiv = null;
     }
     function skjulSnart(){ clearTimeout(lukkTid); lukkTid = setTimeout(skjul, 180); }
+    lukk = skjul;
 
     document.addEventListener('mouseover', function(e){
+      if(!paa) return;
       var s = e.target.closest && e.target.closest('.hv-ord');
       if(s) vis(s);
       else if(e.target.closest && e.target.closest('#hv-ord-boble')) clearTimeout(lukkTid);
@@ -151,27 +201,52 @@
       if(e.target.closest && (e.target.closest('.hv-ord') || e.target.closest('#hv-ord-boble'))) skjulSnart();
     });
     document.addEventListener('focusin', function(e){
+      if(!paa) return;
       var s = e.target.closest && e.target.closest('.hv-ord');
       if(s) vis(s);
       else if(!(e.target.closest && e.target.closest('#hv-ord-boble'))) skjul();
     });
     // Trykk (mobil) eller klikk: vis, eller lukk hvis den samme alt er åpen
     document.addEventListener('click', function(e){
+      if(!paa) return;
       var s = e.target.closest && e.target.closest('.hv-ord');
       if(s){ if(aktiv === s && !boble.hidden) skjul(); else vis(s); return; }
       if(!(e.target.closest && e.target.closest('#hv-ord-boble'))) skjul();
     });
     document.addEventListener('keydown', function(e){
       if(e.key === 'Escape' && aktiv){ var s = aktiv; skjul(); s.focus(); }
+      if(!paa) return;
       if((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('hv-ord')){ e.preventDefault(); vis(e.target); }
     });
     window.addEventListener('scroll', plasser, { passive: true });
     window.addEventListener('resize', plasser);
   }
 
-  function start(){ hent(merk); }
-  // Etter at sida og språket er på plass, når nettleseren har tid
-  function senere(){ if('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2500 }); else setTimeout(start, 1200); }
-  if(document.readyState === 'complete') senere();
-  else window.addEventListener('load', senere);
+  // ── Av og på ──────────────────────────────────────────────
+  // ferdig(antall) kalles når ordene er merket, så knappen kan si hvor mange
+  // den fant (0 = ingen ord fra ordlista står på denne sida).
+  function pa(ferdig){
+    if(paa){ if(ferdig) ferdig(Object.keys(ordene).length); return; }
+    paa = true;
+    hent(function(){
+      if(!paa) return;                 // slått av igjen mens ordlista lastet
+      klargjor();
+      var n = merk() || 0;
+      if(ferdig) ferdig(n);
+    });
+  }
+  function av(){
+    if(!paa) return;
+    paa = false;
+    lukk();
+    avmerk();
+  }
+
+  window.hvOrd = {
+    pa: pa,
+    av: av,
+    erPa: function(){ return paa; },
+    // Ordlista finnes bare på norsk; knappen spør om dette før den viser seg
+    kanBrukes: function(){ return sprak() === 'no'; }
+  };
 })();
