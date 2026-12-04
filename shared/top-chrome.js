@@ -77,6 +77,9 @@
     broadcastTheme(t);
   }
   function applyLang(l){
+    // Lære-modus-knappen hører bare hjemme på norsk; den får beskjed før
+    // setRegion, siden `region` er satt først inne i den.
+    try { if(typeof window.hvtLaereSync === 'function') window.hvtLaereSync(l); } catch(_e){}
     // core.js owns the real i18n pipeline: setRegion persists 'hvt-lang',
     // loads the language file, flips dir/lang, rebuilds search and re-renders
     // every translated string. This picker was cosmetic until now (the design
@@ -169,6 +172,16 @@
   .tc-btn .chev{opacity:.45;transition:transform .2s var(--ease),opacity .18s var(--ease)}
   .tc-btn:hover .chev,.tc-btn[aria-expanded="true"] .chev{opacity:.8}
   .tc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  /* Lære-modus: av/på-knappen for ordforklaringene (shared/ordforklaring.js).
+     Ikonet er en oppslått bok, og teksten faller bort på smal skjerm som på
+     tema og språk. På-tilstanden vises med aksentfarge, samme grep som
+     dempeknappen i nedtellingen — aldri farge alene: aria-pressed bærer
+     tilstanden for skjermlesere. */
+  .tc-learn[hidden]{display:none}
+  .tc-learn .tc-learn-ico{width:15px;height:15px;flex-shrink:0;
+    transition:transform .18s var(--ease)}
+  @media(hover:hover){.tc-learn:hover .tc-learn-ico{transform:scale(1.08)}}
+  .tc-learn[aria-pressed="true"]{color:var(--accent)}
   /* Keyboard focus — visible accent ring on triggers and menu rows
      (mouse clicks use :focus-visible's UA heuristics → no ring on click). */
   .tc-btn:focus-visible{outline:2px solid var(--accent);outline-offset:4px;
@@ -322,7 +335,7 @@
      regnskap-undersidene var klippet helt til 630px, lov-undersidene til 526px.
      640px dekker begge, og fra 641px er raden målt innenfor på alle sider. */
   @media(max-width:640px){
-    #tc-theme-label,#tc-lang-label{display:none}
+    #tc-theme-label,#tc-lang-label,#tc-learn-label{display:none}
     .tc-actions{gap:10px}
   }
   /* «Forsiden» sto bare i toppmenyen på sju regnskapssider. Logoen lenker hjem og
@@ -342,6 +355,17 @@
   }
   @media(pointer:coarse) and (max-width:480px){
     .tmr-navbtn{padding-inline:25px 2px;margin-inline:-25px -2px}
+  }
+  /* Fire ikonknapper på 375 px: med 10 px mellomrom stakk tema-knappens ekstra
+     venstrepolstring 3 px inn i lære-modus sin flate, og lære-flaten ble bare
+     25 px bred. 20 px mellomrom gir hver nabo 10 px å ta av, og lære-modus tar
+     18 px mot venstre (nedtellingen bruker bare 2 px av det mellomrommet, den
+     vokser selv mot venstre) og 10 px mot høyre. Da er alle fire flatene minst
+     40 x 44 px og ingen av dem overlapper. Rada står flush høyre, så de ekstra
+     30 px vokser inn i den tomme lufta mellom logoen og knappene. */
+  @media(pointer:coarse) and (max-width:640px){
+    .tc-actions{gap:20px}
+    .tc-learn{padding-inline:18px 10px;margin-inline:-18px -10px}
   }
   /* Forsidens rad sprakk med 7 px på 360 px: pillene får litt mindre polstring der. */
   @media(max-width:380px){
@@ -476,9 +500,20 @@
         }).join('');
     }
 
+    /* Lære-modus-knappen. Teksten står på norsk i koden, ikke i språkfilene:
+       ordlista bak modusen finnes bare på norsk, så knappen skjuler seg selv på
+       de andre språkene og har ingen oversettelse å vise. Starter skjult —
+       laereVis() under viser den når språket er norsk. */
+    var ICO_BOK_AV = '<svg class="tc-learn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.6h10.4v16.8H7a2.4 2.4 0 0 1-2.4-2.4V6a2.4 2.4 0 0 1 2.4-2.4Z"/><path d="M4.6 17.1h12.8"/></svg>';
+    var ICO_BOK_PA = '<svg class="tc-learn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6S10 4.6 6 4.6v12.8c4 0 6 2 6 2s2-2 6-2V4.6c-4 0-6 2-6 2Z"/><path d="M12 6.6v12.8"/></svg>';
+
     var actions = document.createElement('div');
     actions.className = 'tc-actions';
     actions.innerHTML =
+      '<button type="button" class="tc-btn tc-learn" id="tc-learn-btn" aria-pressed="false" aria-label="Lære-modus" hidden>'+
+        ICO_BOK_AV+
+        '<span id="tc-learn-label">Lære-modus</span>'+
+      '</button>'+
       '<div class="tc-wrap">'+
         '<button class="tc-btn" id="tc-theme-btn" aria-expanded="false" aria-haspopup="menu">'+
           '<span class="swatch sw-'+curTheme+'"></span>'+
@@ -655,6 +690,71 @@
         a.setAttribute('aria-checked', on ? 'true' : 'false');
       });
     }, 'data-lang');
+
+    /* ── Lære-modus ─────────────────────────────────────────────
+       Knappen slår ordforklaringene av og på og husker valget. Fila bak den
+       (shared/ordforklaring.js) hentes først når noen trykker, eller når valget
+       fra forrige besøk sier at modusen er på: ordlista den laster er 100 kB, og
+       ingen skal betale for den uten å ha slått modusen på. */
+    var laereBtn = document.getElementById('tc-learn-btn');
+    var laereLaster = false, laereTid = 0;
+    function laereSprak(ny){
+      if(ny) return ny;
+      try { if(typeof region !== 'undefined' && region) return region; } catch(_e){}
+      return getStored('hvt-lang','no');
+    }
+    function laereVil(){ return getStored('hvt-laeremodus','') === '1'; }
+    function laereLast(ferdig){
+      if(window.hvOrd) return ferdig();
+      if(laereLaster) return;
+      laereLaster = true;
+      var sc = document.createElement('script');
+      sc.src = '/shared/ordforklaring.js?v=v541';
+      sc.onload = function(){ laereLaster = false; if(window.hvOrd) ferdig(); };
+      sc.onerror = function(){ laereLaster = false; };
+      document.head.appendChild(sc);
+    }
+    function laereSett(pa, lagre){
+      if(!laereBtn) return;
+      laereBtn.setAttribute('aria-pressed', pa ? 'true' : 'false');
+      // Tilstanden skal synes uten farge: boka er lukket av, oppslått på.
+      // Aksentfargen kommer i tillegg, og aria-pressed bærer det for skjermlesere.
+      var ico = laereBtn.querySelector('.tc-learn-ico');
+      if(ico) ico.outerHTML = pa ? ICO_BOK_PA : ICO_BOK_AV;
+      if(lagre) setStored('hvt-laeremodus', pa ? '1' : '');
+      if(pa) laereLast(function(){ window.hvOrd.pa(); });
+      else if(window.hvOrd) window.hvOrd.av();
+    }
+    /* Språkbytte: knappen finnes bare på norsk, og merkingen tas bort med en
+       gang på de andre språkene. Tilbake til norsk merkes på nytt litt etter,
+       ikke med en gang: core.js henter språkfila og skriver om all teksten på
+       sida etterpå, og merkingen må skje på den nye teksten. */
+    function laereVis(ny, straks){
+      if(!laereBtn) return;
+      clearTimeout(laereTid);
+      var norsk = laereSprak(ny) === 'no';
+      laereBtn.hidden = !norsk;
+      if(!norsk){ laereSett(false, false); return; }
+      if(!laereVil()) return;
+      if(straks) laereSett(true, false);
+      else laereTid = setTimeout(function(){ laereSett(true, false); }, 700);
+    }
+    if(laereBtn){
+      laereBtn.hidden = laereSprak() !== 'no';
+      laereBtn.addEventListener('click', function(){
+        laereSett(laereBtn.getAttribute('aria-pressed') !== 'true', true);
+      });
+      window.hvtLaereSync = laereVis;
+      /* Språket er ikke avgjort ennå når denne klyngen bygges: core.js lastes
+         etter top-chrome.js, og det er den som leser ?lang= og skriver språket
+         til localStorage. Med ?lang=en i adressen sto knappen derfor igjen på
+         engelsk. Så sjekk en gang til når nettleseren har tid — da er core.js
+         ferdig, og det er også her et lagret valg slås på, slik at merkingen
+         aldri står i veien for første tegning av sida. */
+      var etterpa = function(){ laereVis(null, true); };
+      if('requestIdleCallback' in window) requestIdleCallback(etterpa, { timeout: 2500 });
+      else setTimeout(etterpa, 1200);
+    }
 
     // Click outside to close
     document.addEventListener('click', function(){
