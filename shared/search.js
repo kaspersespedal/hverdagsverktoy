@@ -202,6 +202,7 @@ var SEARCH_DATA = [
   {name:'Dokumentavgift og tinglysing',desc:'Dokumentavgift 2,5 % og tinglysingsgebyr ved boligkjøp',url:'/boliglan/dok/',tags:'dokumentavgift tinglysing tinglysingsgebyr boligkjøp borettslag nybygg arv fritak omkostninger',type:'tool',page:'Boliglån'},
   // Gruppe B (14.11.2026): tre nye kalkulatorer
   {name:'Prosentregning',desc:'Hvor mange prosent, økning og nedgang, pris etter rabatt og pris uten mva',url:'/kalkulator/prosent/',tags:'prosent prosentregning prosentkalkulator rabatt rabattkalkulator økning nedgang endring i prosent prosentpoeng pris før rabatt mva uten mva ta ut mva percentage percent discount',type:'tool',page:'Kalkulator'},
+  {name:'Prosent og vekstfaktor',desc:'Reglene fra 10. klasse med eksempler du kan endre, oppgaver med løsning og jukselapp',url:'/kalkulator/vekstfaktor/',tags:'vekstfaktor prosent og vekstfaktor prosentregning regler 10. klasse ungdomsskole matte matematikk veien om 1 % veien om en prosent rabatt prisøkning opprinnelig pris pris før rabatt renters rente rentes rente prosentpoeng oppgaver øve jukselapp growth factor',type:'tool',page:'Kalkulator'},
   {name:'Dager mellom datoer',desc:'Dager, uker og virkedager mellom to datoer, eller legg til dager med norske helligdager',url:'/kalkulator/datoer/',tags:'dager mellom datoer datokalkulator dagskalkulator virkedager arbeidsdager uker helligdager påske pinse kristi himmelfart legge til dager frist days between dates working days business days',type:'tool',page:'Kalkulator'},
   {name:'Kroneverdi og inflasjon',desc:'Hva et beløp fra et tidligere år er verdt i dag, regnet med konsumprisindeksen',url:'/kalkulator/kroneverdi/',tags:'kroneverdi inflasjon kpi konsumprisindeks prisvekst kjøpekraft verdien av penger prisstigning priskalkulator ssb inflation purchasing power',type:'tool',page:'Kalkulator'},
   {name:'Lag skattemelding',desc:'Gå gjennom skattemeldingen steg for steg med et eksempel',url:'/skatt/skattemelding/',tags:'skattemelding selvangivelse skatteoppgjør lever levere restskatt tilbake penger tilgode fradrag eksempel steg for steg',type:'tool',page:'Skatt'},
@@ -604,7 +605,7 @@ function loadOrdliste(){
   __hvtOrdStarted = true;
   if(window.HVT_ORDLISTE){ mergeOrdliste(); return; }
   var s = document.createElement('script');
-  s.src = '/shared/ordliste.js?v=v502';
+  s.src = '/shared/ordliste.js?v=v541';
   s.async = true;
   s.onload = mergeOrdliste;
   document.head.appendChild(s);

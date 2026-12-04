@@ -46,7 +46,7 @@
     if(window.HVT_ORDLISTE) return ferdig();
     var s = document.createElement('script');
     // Samme ?v= som i search.js, ellers hentes de 100 kB to ganger
-    s.src = '/shared/ordliste.js?v=v502';
+    s.src = '/shared/ordliste.js?v=v541';
     s.async = true;
     s.onload = ferdig;
     s.onerror = function(){ paa = false; };

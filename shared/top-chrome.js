@@ -709,7 +709,7 @@
       if(laereLaster) return;
       laereLaster = true;
       var sc = document.createElement('script');
-      sc.src = '/shared/ordforklaring.js?v=v540';
+      sc.src = '/shared/ordforklaring.js?v=v541';
       sc.onload = function(){ laereLaster = false; if(window.hvOrd) ferdig(); };
       sc.onerror = function(){ laereLaster = false; };
       document.head.appendChild(sc);
