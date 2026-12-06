@@ -503,17 +503,21 @@
     /* Lære-modus-knappen. Teksten står på norsk i koden, ikke i språkfilene:
        ordlista bak modusen finnes bare på norsk, så knappen skjuler seg selv på
        de andre språkene og har ingen oversettelse å vise. Starter skjult —
-       laereVis() under viser den når språket er norsk. */
+       laereVis() under viser den når språket er norsk.
+       Den lages bare på undersidene. Forsiden har ingen fagtekst å forklare, og
+       på ordlista står forklaringen alt ved hvert ord. */
+    var LAERE_HER = !/^\/(index\.html)?$/.test(location.pathname) && location.pathname.indexOf('/ordliste/') !== 0;
     var ICO_BOK_AV = '<svg class="tc-learn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.6h10.4v16.8H7a2.4 2.4 0 0 1-2.4-2.4V6a2.4 2.4 0 0 1 2.4-2.4Z"/><path d="M4.6 17.1h12.8"/></svg>';
     var ICO_BOK_PA = '<svg class="tc-learn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6S10 4.6 6 4.6v12.8c4 0 6 2 6 2s2-2 6-2V4.6c-4 0-6 2-6 2Z"/><path d="M12 6.6v12.8"/></svg>';
 
     var actions = document.createElement('div');
     actions.className = 'tc-actions';
     actions.innerHTML =
+      (LAERE_HER ?
       '<button type="button" class="tc-btn tc-learn" id="tc-learn-btn" aria-pressed="false" aria-label="Lære-modus" hidden>'+
         ICO_BOK_AV+
         '<span id="tc-learn-label">Lære-modus</span>'+
-      '</button>'+
+      '</button>' : '')+
       '<div class="tc-wrap">'+
         '<button class="tc-btn" id="tc-theme-btn" aria-expanded="false" aria-haspopup="menu">'+
           '<span class="swatch sw-'+curTheme+'"></span>'+
@@ -709,7 +713,7 @@
       if(laereLaster) return;
       laereLaster = true;
       var sc = document.createElement('script');
-      sc.src = '/shared/ordforklaring.js?v=v541';
+      sc.src = '/shared/ordforklaring.js?v=v542';
       sc.onload = function(){ laereLaster = false; if(window.hvOrd) ferdig(); };
       sc.onerror = function(){ laereLaster = false; };
       document.head.appendChild(sc);
