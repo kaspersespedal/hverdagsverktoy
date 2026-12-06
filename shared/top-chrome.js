@@ -169,6 +169,15 @@
     transition:transform .18s var(--ease)}
   @media(hover:hover){.tc-btn:hover .flag{transform:scale(1.06)}}
   .tc-btn .flag img{width:100%;height:100%;display:block;object-fit:cover}
+  /* Nedtellingsknappen (lagTimerKnapp). Stilen står her, ikke i timer.js, fordi
+     knappen vises før timer.js er hentet. Den låner .tc-btn, som tema- og språkknappen. */
+  .tmr-navwrap{position:relative;display:inline-flex}
+  .tmr-navbtn svg{width:13px;height:13px;flex:0 0 auto;color:var(--ink3);transition:color .18s ease}
+  .tmr-navtxt{font-variant-numeric:tabular-nums lining-nums}
+  .tmr-navbtn.is-live{color:var(--ink)}
+  .tmr-navbtn.is-live svg{color:var(--accent)}
+  @media(hover:hover){.tmr-navbtn:hover svg{color:var(--accent)}}
+  @media(max-width:480px){.tmr-navtxt{display:none}}
   .tc-btn .chev{opacity:.45;transition:transform .2s var(--ease),opacity .18s var(--ease)}
   .tc-btn:hover .chev,.tc-btn[aria-expanded="true"] .chev{opacity:.8}
   .tc-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
@@ -406,6 +415,52 @@
   styleEl.textContent = css;
   document.head.appendChild(styleEl);
 
+  // ── Nedtellingsknappen ───────────────────────────────
+  // Knappen og det tomme panelet lages her, med samme markup som timer.js monterer i.
+  // Selve nedtellingen (timer.js, 48 KB) hentes først når noen holder over, fokuserer
+  // eller trykker på knappen, eller med en gang hvis en nedtelling går eller står på
+  // pause (hvt-timer). Før lastet hver side timer.js med en gang (30.11.2026).
+  var TIMER_SRC = '/shared/timer.js?v=v9';
+  var ICO_KLOKKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>';
+  function lagTimerKnapp(actions){
+    var r = {}; try { r = (typeof R === 'function' && R()) || {}; } catch(_e){}
+    var navn = r.timerTitle || 'Nedtelling';
+    var wrap = document.createElement('div');
+    wrap.className = 'tmr-navwrap';
+    wrap.setAttribute('data-hv-timer-pop', '');
+    wrap.innerHTML =
+      '<button type="button" class="tc-btn tmr-navbtn" data-tmr-toggle' +
+        ' aria-expanded="false" aria-haspopup="dialog" aria-label="' + navn + '">' +
+        ICO_KLOKKE +
+        '<span class="tmr-navtxt" data-tmr-pill-label data-i18n="timerTitle">' + navn + '</span>' +
+      '</button>' +
+      '<div class="tmr-pop" data-hv-timer data-variant="compact" role="dialog"' +
+        ' aria-label="' + navn + '"></div>';
+    wrap.querySelector('.tmr-navtxt')._hvtI18nTextOrig = 'Nedtelling';
+    actions.insertBefore(wrap, actions.firstChild);
+
+    var btn = wrap.firstChild, status = 0, apne = false;   // status: 0 ikke hentet, 1 hentes, 2 klar
+    function hent(){
+      if (status) return;
+      status = 1;
+      var s = document.createElement('script');
+      s.src = TIMER_SRC;
+      s.onload = function(){
+        status = 2;
+        // timer.js har montert seg i panelet og lytter selv på knappen. To bilder ut
+        // er den lukkede tilstanden tegnet og overgangen slått på (se mount() i timer.js).
+        if (apne) requestAnimationFrame(function(){ requestAnimationFrame(function(){ btn.click(); }); });
+      };
+      document.head.appendChild(s);
+    }
+    btn.addEventListener('pointerenter', hent);
+    btn.addEventListener('focus', hent);
+    btn.addEventListener('click', function(){ if (status !== 2){ apne = true; hent(); } });
+    var lagret = null;
+    try { lagret = JSON.parse(localStorage.getItem('hvt-timer') || 'null'); } catch(_e){}
+    if (lagret && ((lagret.d && lagret.d > Date.now() + 500) || (lagret.r && lagret.r > 500))) hent();
+  }
+
   // ── Render top chrome ────────────────────────────────
   function render(){
     if (document.body.hasAttribute('data-no-topchrome')) return;
@@ -543,17 +598,11 @@
       '</div>';
     navEl.appendChild(actions);
 
-    /* Timer-knappen skal finnes i toppen på hver side. Å legge en
-       <script>-tagg i 296 HTML-filer ville vært samme linje 296 ganger; i
-       stedet lastes den herfra, som allerede kjører overalt. Sidene som har
-       taggen selv (forsiden, /kalkulator/timer/) hoppes over, ellers ville
-       fila blitt hentet to ganger. Rekkefølgen er trygg: klyngen over er
-       lagt inn før dette, så .tc-actions finnes når timer.js kaller init(). */
-    if(!document.querySelector('script[src*="/shared/timer.js"]')){
-      var timerScript = document.createElement('script');
-      timerScript.src = '/shared/timer.js?v=v8';
-      document.head.appendChild(timerScript);
-    }
+    /* Timer-knappen skal finnes i toppen på hver side, og lages herfra, som
+       allerede kjører overalt (se lagTimerKnapp). Sidene som har en egen timer
+       (forsiden, /kalkulator/timer/) hoppes over. */
+    if(!document.querySelector('script[src*="/shared/timer.js"]') && !document.querySelector('[data-hv-timer]'))
+      lagTimerKnapp(actions);
 
     // ── Menu wiring ──────────────────────────────────
     // Full keyboard support per the ARIA menu pattern: the trigger is a real
@@ -1066,7 +1115,8 @@
   function byggModus(){
     var side = sideModus(location.pathname);
     // Husk siden du sist var på, så Skatt, Kalkulator, Avgift og Lov åpner på samme side.
-    if (side !== 'felles' && !IN_IFRAME) setStored('hvt-modus', side);
+    // Først når sida faktisk vises: ellers ville det å peke på en lenke byttet side (forhandslast).
+    if (side !== 'felles' && !IN_IFRAME) naarVist(function(){ setStored('hvt-modus', side); });
     var tabs = document.querySelector('.tabs');
     if (tabs){
       // Flyttes i selve dokumentet (ikke med CSS order), så Tab-tasten følger det øyet ser.
@@ -1094,7 +1144,60 @@
     visModus(isModus(lagret) ? lagret : 'privat');
   }
 
-  function bootTopChrome(){ render(); addModelleringLink(); byggModus(); syncTabRow(); revealActiveTab(); watchTabRow(); watchNavHeight(); watchFocusMode(); }
+  // ── Neste side lastes mens du peker på lenka ─────────────────
+  // Holder du musa over en lenke til en annen side her et lite øyeblikk (eller
+  // trykker ned på den), henter og tegner Chrome og Edge den siden i bakgrunnen,
+  // så den står ferdig når du slipper. Andre nettlesere hopper over dette.
+  // Ikke forsiden (tung bakgrunnsgrafikk og markedsdata), ikke filer (Excel o.l.),
+  // ikke lenker som åpner ny fane, og ikke lenka til sida du står på (6.12.2026).
+  function forhandslast(){
+    if (IN_IFRAME) return;
+    if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules'))) return;
+    var s = document.createElement('script');
+    s.type = 'speculationrules';
+    s.textContent = JSON.stringify({
+      prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { not: { href_matches: ['/', '/index.html', '/*.*'] } },
+          { not: { selector_matches: '[download], [target="_blank"], [aria-current], a[href^="#"]' } }
+        ] },
+        eagerness: 'moderate'
+      }]
+    });
+    document.head.appendChild(s);
+  }
+  // En side som er lastet i bakgrunnen, ble laget med det som var lagret da: tema, språk,
+  // Privat/Bedrift, lære-modus og tallene i kalkulatorene. Er noe av det endret idet du
+  // åpner den, lastes den på nytt, så du aldri ser gamle verdier. Vanlige sidelaster:
+  // gjør ingenting. hvmd_ (mellomlagrede markedsdata) teller ikke (6.12.2026).
+  function lagretNaa(){
+    var a = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (k.indexOf('hvmd_') !== 0) a.push(k + '=' + localStorage.getItem(k));
+      }
+    } catch(_e){}
+    return a.sort().join('\n');
+  }
+  function vaktVedVisning(){
+    if (!document.prerendering) return;
+    var da = lagretNaa();
+    document.addEventListener('prerenderingchange', function(){
+      if (lagretNaa() === da) return;
+      document.documentElement.style.visibility = 'hidden';
+      location.reload();
+    }, { once: true });
+  }
+  // Det som bare skal skje når du faktisk åpner sida, ikke mens den lastes i bakgrunnen.
+  function naarVist(fn){
+    if (document.prerendering) document.addEventListener('prerenderingchange', fn, { once: true });
+    else fn();
+  }
+
+  // vaktVedVisning først: den må sammenligne før naarVist-oppgavene (byggModus) skriver noe.
+  function bootTopChrome(){ vaktVedVisning(); render(); addModelleringLink(); byggModus(); syncTabRow(); revealActiveTab(); watchTabRow(); watchNavHeight(); watchFocusMode(); forhandslast(); }
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', bootTopChrome);
   else bootTopChrome();

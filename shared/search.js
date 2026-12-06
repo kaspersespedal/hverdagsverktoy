@@ -1061,12 +1061,8 @@ function initSearch(){
       input.dispatchEvent(new Event('input'));
     }
   });
-  // Backup: load intents at idle time even if user never focuses search
-  if('requestIdleCallback' in window){
-    requestIdleCallback(loadSearchIntents, { timeout: 4000 });
-  } else {
-    setTimeout(loadSearchIntents, 3000);
-  }
+  // Søkeordslista (search-intents.js) hentes først når feltet får fokus (over).
+  // Før ble den også hentet i ro på alle 38 sidene med søk, selv om ingen søkte (6.12.2026).
 
   // Handle input
   input.addEventListener('input', function(){
