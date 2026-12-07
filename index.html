@@ -6318,6 +6318,12 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
     var cc = null, ct = null, lastTheme = null, isSmoke = false, mode = 0;
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var isStatic = !!(mq && mq.matches);
+    // Telefon og nettbrett (berøringsskjerm uten mus): himmelen tennes og beveger seg under
+    // introen som før, roer seg så ned og blir stående som et stillbilde (se tick og settle).
+    // Målt 2026-12-07 på Mørk-blå, telefon med 4x tregere prosessor, i ro (median av 5):
+    // 472 → 85 ms arbeid på hovedtråden og 63 → 17 ms på skjermkortet per 5 s. PC er som før.
+    var settles = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    var still = false, liveMs = 0, calm = 1;   // calm: 1 = levende, 0 = stillbilde
     var ro = null, mo = null, subs = [], started = false;   // started: siden er lest, se start()
     var anchorEl = opts.anchor || null, anchorY = 0;
     // opts.avoid kan være flere elementer (forsiden har to titler, og bare én vises):
@@ -6516,14 +6522,30 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
         // bevegelse, skjult fane). Før siden er lest gjør draw() ingenting (se start()),
         // så statussjekken aldri havner midt i parsingen (E257). Ikke på tema der
         // canvaset er skjult (de lyse): der skal motoren ikke gjøre noe.
-        if (!raf && canvasVisible() && (isStatic || document.hidden)) draw();
+        if (!raf && canvasVisible() && (isStatic || still || document.hidden)) draw();
       }
     }
 
     function resume() {
-      if (!dead && started && gl && !raf && !isStatic && !document.hidden && canvasVisible()) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      if (!dead && started && gl && !raf && !isStatic && !still && !document.hidden && canvasVisible()) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }
     function pause() { if (raf) { cancelAnimationFrame(raf); clearTimeout(rafT); raf = rafT = 0; } }
+
+    // Stillbilde på/av. Bakgrunnslyset (.a5 fra atmosphere.js) står stille sammen med
+    // himmelen, som html.a5-still på undersidene, men fryst der det er nå: a5-still flytter
+    // lagene tilbake dit de var ved sidelast, og det ville synes som et lite hopp.
+    function settle(on) {
+      if (!on) { liveMs = 0; calm = 1; }   // også midt i nedroingen: full levetid igjen
+      if (on === still) return;
+      still = on;
+      var els = document.querySelectorAll('.a5>div, .a5 .a5-i'), now = [], i, s, c;
+      if (on) for (i = 0; i < els.length; i++) { c = getComputedStyle(els[i]); now[i] = [c.transform, c.opacity]; }   // les alt før noe skrives
+      for (i = 0; i < els.length; i++) {
+        s = els[i].style;
+        if (on) { s.animation = 'none'; s.willChange = 'auto'; s.transform = now[i][0]; s.opacity = now[i][1]; }
+        else s.animation = s.willChange = s.transform = s.opacity = '';
+      }
+    }
 
     // Vekk hovedtråden først rett før neste bilde skal tegnes (~33 ganger i sekundet), ikke
     // ved hver skjermoppdatering (60–144). Hvert tomme rAF-kall kostet et helt bilde på
@@ -6542,6 +6564,15 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
       later(28);
       last = now;
       var sp = CONFIG.SPEED;
+      // Telefon og nettbrett: når tenningen er ferdig og himmelen har levd i 3 s til, roer
+      // den seg mykt over 1,2 s (satellitten tones ut) og blir stående. Dette bildet blir
+      // da det siste; draw() tegner det på nytt ved ny størrelse o.l.
+      if (settles && revealDone && starIn >= 1) {
+        liveMs += dt;
+        calm = Math.max(0, Math.min(1, 1 - (liveMs - 3000) / 1200));
+        sp *= calm * calm;
+        if (!calm) { pause(); settle(true); }
+      }
       t += dt * 0.001 * sp;
       // Intro-reveal: nordlyset tennes svakt -> stiger -> blusser opp -> legger seg.
       var sg = 0;
@@ -6693,7 +6724,7 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
       }
       else if (mode === 5) gl.uniform3f(uC.uMoonP, moonP[0], moonP[1], moonP[2]);   // sola (SUN)
       // Stjerneskudd og blitzlys er fjernet (brukervalg); kun satellitten på månenatt.
-      gl.uniform3f(uC.uFx, 0, 0, (!isStatic && mode === 4) ? 1 : 0);
+      gl.uniform3f(uC.uFx, 0, 0, (!isStatic && mode === 4) ? calm * calm : 0);
       v3(uC.uCEdge, cc.edge);
       gl.uniform1f(uC.uLight, cc.light[0]);
       gl.uniform2f(uC.uMouse, mx, my);
@@ -6820,7 +6851,7 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
       var moved = measureAnchor();
       moonDirty = true;
       resize(false);
-      if (moved && !raf && canvasVisible() && (isStatic || document.hidden)) draw();
+      if (moved && !raf && canvasVisible() && (isStatic || still || document.hidden)) draw();
     }
     measureAnchor();
     if (typeof ResizeObserver !== 'undefined') {
@@ -6835,7 +6866,7 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
       avoidMo = new MutationObserver(function () {
         moonDirty = true;
         var moved = measureAnchor();
-        if ((moved || mode === 4 || mode === 5) && !raf && canvasVisible() && (isStatic || document.hidden)) draw();
+        if ((moved || mode === 4 || mode === 5) && !raf && canvasVisible() && (isStatic || still || document.hidden)) draw();
       });
       for (var ai = 0; ai < avoidEls.length; ai++) avoidMo.observe(avoidEls[ai], { childList: true, subtree: true, characterData: true });
       avoidMo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -6846,7 +6877,7 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
     on(canvas, 'webglcontextlost', function (e) { e.preventDefault(); pause(); });
     on(canvas, 'webglcontextrestored', function () {
       gl = null; progA = null; progP = null; uA = uC = uP = null;
-      if (initGL()) { resize(true); if (isStatic || document.hidden) { if (canvasVisible()) draw(); } else resume(); }
+      if (initGL()) { resize(true); if (isStatic || still || document.hidden) { if (canvasVisible()) draw(); } else resume(); }
     });
     if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
       on(window, 'pointermove', function (e) {
@@ -6863,6 +6894,7 @@ html[data-theme] .daily-head .daily-cal{height:28px;background:rgba(var(--wash-r
       if (dead) return;
       var prevK = lastTheme;
       syncTheme();
+      if (lastTheme !== prevK) settle(false);   // nytt tema: himmelen lever igjen (og roer seg på nytt)
       if (isStatic || (!raf && document.hidden)) { if (canvasVisible()) draw(); return; }
       if (canvasVisible()) {
         if (lastTheme !== prevK) revealPending = true;   // ny tenning ved første bilde av det nye temaet
